@@ -1,0 +1,21 @@
+\section{Methodology}
+\label{sec:method}
+
+\subsection{Problem Formulation}
+Let $x_t \in \mathbb{R}^6$ denote the quadrotor flat-output state consisting of 3D position $p_t$ and velocity $v_t$, and let $u_t \in \mathbb{R}^3$ be the acceleration control input. Given a local obstacle set $\mathcal{O}_t$ observed from onboard depth sensing and a goal waypoint $p_{\text{goal}}$, our objective is to synthesize a horizon-$H$ trajectory $\tau = \{x_0, x_1, \dots, x_H\}$ that minimizes traversal time and control effort while keeping $p_k \notin \mathcal{O}_t$ for all $k \in \{0,\dots,H\}$.
+
+\subsection{Conditional Trajectory Denoising}
+We parameterize the trajectory distribution via a conditional noise-prediction network $\epsilon_\theta(\tau^k, k, c_t)$, where $k \in \{1,\dots,K\}$ denotes the diffusion timestep and $c_t$ encodes the current robot state, goal direction, and local obstacle embeddings. During training, we optimize the simplified variational objective:
+\begin{equation}
+\mathcal{L}(\theta) = \mathbb{E}_{\tau^0, k, \epsilon} \left[ \left\| \epsilon - \epsilon_\theta\left(\sqrt{\bar{\alpha}_k}\tau^0 + \sqrt{1 - \bar{\alpha}_k}\epsilon,\; k,\; c_t\right) \right\|_2^2 \right]
+\label{eq:diffusion_loss}
+\end{equation}
+where $\bar{\alpha}_k = \prod_{s=1}^k (1 - \beta_s)$ follows a cosine noise schedule. To meet strict onboard compute budgets, we adopt DDIM sampling with $N = 8$ accelerated steps during online deployment.
+
+\subsection{Control Barrier Function Safety Projection}
+To enforce hard collision avoidance without degrading trajectory smoothness, we define a signed-distance barrier function $h(p) = d(p, \mathcal{O}_t) - r_{\text{safe}}$, where $r_{\text{safe}}$ is the safety inflation radius. At each replanning cycle, the denoised nominal control $u_{\text{nom}}$ is projected onto the admissible safe control set via a lightweight quadratic program:
+\begin{equation}
+u^* = \arg\min_{u \in \mathcal{U}} \frac{1}{2} \| u - u_{\text{nom}} \|_2^2 \quad \text{s.t.} \quad \dot{h}(x, u) + \gamma h(x) \geq 0
+\label{eq:cbf_qp}
+\end{equation}
+Because Equation~\eqref{eq:cbf_qp} has only three decision variables and linear constraints, it is solved in less than 0.4\,ms on an embedded ARM processor.

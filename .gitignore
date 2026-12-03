@@ -1,0 +1,14 @@
+# Local LaTeX project workspaces (each project maintains its own independent git repo)
+workspace_projects/
+
+# Local secrets and runtime configuration
+.env/
+
+# Python caches
+__pycache__/
+*.py[cod]
+*$py.class
+
+# OS noise
+.DS_Store
+Thumbs.db

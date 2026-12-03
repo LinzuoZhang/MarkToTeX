@@ -1,0 +1,319 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>论文审校台 - MarkToTeX</title>
+    <link rel="icon" type="image/jpeg" href="./assets/figure.jpg" />
+    <link rel="stylesheet" href="./vendor/katex/katex.min.css" />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <link rel="stylesheet" href="./assets/css/workspace.css" />
+    <link rel="stylesheet" href="./assets/css/note.css" />
+    <link rel="stylesheet" href="./assets/css/reader.css?v=5" />
+    <link rel="stylesheet" href="./assets/css/mark_to_tex.css?v=20" />
+  </head>
+  <body class="workspace-page paper-reader-page latex-workspace-page">
+    <main id="appShell" class="app-shell">
+      <!-- Center PDF Preview & Text Annotations -->
+      <section class="reader-pane" aria-label="PDF 预览与文字批注">
+        <div class="paper-frame">
+          <div id="pdfToolbar" class="pdf-toolbar">
+            <div class="pdf-toolbar-left">
+              <a class="toolbar-library-link" href="./index.html" target="_blank" rel="noopener" title="在新标签页打开工程库" aria-label="在新标签页打开工程库">
+                <img class="toolbar-library-logo" src="./assets/figure.jpg" alt="" aria-hidden="true" />
+              </a>
+              <button id="zoomOutBtn" class="pdf-toolbar-button" type="button" title="缩小">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M8 11h6"/></svg>
+              </button>
+              <button id="zoomInBtn" class="pdf-toolbar-button" type="button" title="放大">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/><path d="M11 8v6"/><path d="M8 11h6"/></svg>
+              </button>
+              <button id="fitWidthBtn" class="pdf-toolbar-button" type="button" title="适合宽度">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>
+              </button>
+              <button id="pdfZoomLabel" class="pdf-zoom-label" type="button" title="重置缩放">100%</button>
+            </div>
+
+            <div id="pageIndicator" class="page-indicator">
+              <input id="pageNumberInput" class="page-number-input" type="text" inputmode="numeric" value="1" aria-label="跳转页码" />
+              <span class="page-indicator-separator">/</span>
+              <span id="pageTotalLabel">0</span>
+            </div>
+
+            <div class="pdf-toolbar-right" style="gap:6px;">
+              <button id="openVscodeBtn" class="pdf-toolbar-button" type="button" title="在 VS Code 中打开 LaTeX 工程" aria-label="在 VS Code 中打开 LaTeX 工程">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 3v18l4-2.5v-13z"/>
+                  <path d="M9.165 13.903 5 17.5l-2-1 4.333-4.5m1.735-1.802L16 3v5l-4.795 4.141"/>
+                  <path d="M16 16.5 5 6.5l-2 1L16 21"/>
+                </svg>
+              </button>
+              <button id="compileBtn" class="pdf-toolbar-button compile-btn" type="button" title="编译 LaTeX 为 PDF（快捷键 Ctrl+Enter）" aria-label="编译 PDF" aria-busy="false">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></svg>
+              </button>
+              <button id="settingsBtn" class="pdf-toolbar-button" type="button" title="设置（AI 接口与编译引擎）">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor">
+                  <path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5z"/>
+                  <path d="M19.4 15a1.8 1.8 0 0 0 .36 2l.06.06a2.1 2.1 0 0 1-2.97 2.97l-.06-.06a1.8 1.8 0 0 0-2-.36 1.8 1.8 0 0 0-1.1 1.65V21.5a2.1 2.1 0 0 1-4.2 0v-.09a1.8 1.8 0 0 0-1.1-1.65 1.8 1.8 0 0 0-2 .36l-.06.06a2.1 2.1 0 0 1-2.97-2.97l.06-.06a1.8 1.8 0 0 0 .36-2 1.8 1.8 0 0 0-1.65-1.1H2a2.1 2.1 0 0 1 0-4.2h.09a1.8 1.8 0 0 0 1.65-1.1 1.8 1.8 0 0 0-.36-2l-.06-.06a2.1 2.1 0 0 1 2.97-2.97l.06.06a1.8 1.8 0 0 0 2 .36 1.8 1.8 0 0 0 1.1-1.65V2.4a2.1 2.1 0 0 1 4.2 0v.09a1.8 1.8 0 0 0 1.1 1.65 1.8 1.8 0 0 0 2-.36l.06-.06a2.1 2.1 0 0 1 2.97 2.97l-.06.06a1.8 1.8 0 0 0-.36 2 1.8 1.8 0 0 0 1.65 1.1H22a2.1 2.1 0 0 1 0 4.2h-.09A1.8 1.8 0 0 0 19.4 15z"/>
+                </svg>
+              </button>
+              <a id="downloadPdfBtn" class="pdf-toolbar-button" href="#" title="下载 PDF" target="_blank">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 3v11"/><path d="m7 9 5 5 5-5"/><path d="M5 19h14"/></svg>
+              </a>
+            </div>
+          </div>
+
+          <div id="previewModeBanner" class="preview-mode-banner" hidden>
+            <span>当前使用 <b>PyMuPDF 内置预览引擎</b>（未检测到本地 TeX Live / MiKTeX）。安装本地 TeX 后可获得完整期刊排版。</span>
+            <button id="bannerConfigTexBtn" type="button">配置本地 TeX</button>
+          </div>
+
+          <div class="pdf-reader-body">
+            <div id="pdfViewer" class="pdf-viewer" aria-label="PDF 渲染画布"></div>
+          </div>
+
+          <!-- Text-Selection Floating Menu -->
+          <div id="selectionMenu" class="selection-menu" hidden>
+            <button id="selectionAnnotateBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M21 15a4 4 0 0 1-4 4H8l-5 3V7a4 4 0 0 1 4-4h10a4 4 0 0 1 4 4z"/></svg>
+              <span>批注</span>
+            </button>
+            <button id="selectionLocateBtn" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>
+              <span>定位源码</span>
+            </button>
+          </div>
+
+          <div id="emptyPdfState" class="empty-state" hidden>
+            <strong>尚未生成 PDF</strong>
+            <span>点击右上角的编译图标生成 PDF 后，即可选中文字添加修改意见。</span>
+          </div>
+
+          <!-- Openmoonlight-style annotation editor, adapted to the LaTeX revision workflow. -->
+          <section id="boxCommentPopover" class="annotation-editor translation-window ll-annotation-editor" aria-label="批注" hidden>
+            <header class="translation-window-header">
+              <span id="popoverTitle">批注</span>
+              <div class="annotation-header-actions">
+                <button id="popoverDeleteBtn" class="annotation-delete icon-button" type="button" aria-label="删除批注" title="删除批注" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                    <path d="M3 6h18"></path><path d="M8 6V4h8v2"></path><path d="M6 6l1 15h10l1-15"></path><path d="M10 11v6"></path><path d="M14 11v6"></path>
+                  </svg>
+                </button>
+                <button id="popoverCloseBtn" class="translation-close" type="button" aria-label="关闭批注">×</button>
+              </div>
+            </header>
+            <div class="annotation-content">
+              <div class="ll-annotation-context">
+                <div class="ll-annotation-context-head">
+                  <span id="popoverPageLabel">第 1 页</span>
+                  <span id="popoverSourceBadge">定位中…</span>
+                </div>
+                <div id="popoverExcerpt" class="ll-annotation-source-preview">正在提取所选文字…</div>
+              </div>
+              <div class="annotation-detail ll-annotation-detail" data-mode="edit">
+                <textarea id="popoverCommentInput" class="annotation-detail-input" rows="8" spellcheck="false" aria-label="批注内容" placeholder="写下批注…"></textarea>
+              </div>
+            </div>
+            <div class="annotation-footer">
+              <div class="annotation-colors" aria-label="批注颜色">
+                <button class="color-swatch active" type="button" data-color="yellow" style="background:#ffdd40" aria-label="黄色" title="黄色"></button>
+                <button class="color-swatch" type="button" data-color="green" style="background:#78c4a2" aria-label="绿色" title="绿色"></button>
+                <button class="color-swatch" type="button" data-color="blue" style="background:#6fb2d6" aria-label="蓝色" title="蓝色"></button>
+                <button class="color-swatch" type="button" data-color="pink" style="background:#ef93ab" aria-label="粉色" title="粉色"></button>
+                <button class="color-swatch" type="button" data-color="orange" style="background:#ffaa4c" aria-label="橙色" title="橙色"></button>
+                <button class="color-swatch" type="button" data-color="purple" style="background:#ae8bdb" aria-label="紫色" title="紫色"></button>
+                <button class="color-swatch" type="button" data-color="red" style="background:#ef6b6b" aria-label="红色" title="红色"></button>
+              </div>
+              <div class="annotation-footer-actions">
+                <button id="popoverCancelBtn" class="annotation-discuss-button" type="button">取消</button>
+                <button id="popoverSaveBtn" class="annotation-discuss-button ll-annotation-save-button" type="button" title="Ctrl+Enter 保存">
+                  <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 12h12"></path><path d="m12 8 4 4-4 4"></path><path d="M20 5v14"></path></svg>
+                  <span>保存</span>
+                </button>
+              </div>
+            </div>
+          </section>
+          <!-- Main-pane Full Diff Viewer (GitHub Unified Diff) -->
+          <section id="mainDiffViewer" class="ll-main-diff" aria-label="完整 Diff 查看器" hidden>
+            <header class="ll-main-diff-header">
+              <div class="ll-main-diff-heading">
+                <svg class="ll-main-diff-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M9 10h6"/><path d="M12 13V7"/><path d="M9 17h6"/></svg>
+                <div class="ll-main-diff-titles">
+                  <strong id="mainDiffTitle" class="ll-main-diff-title">变更对比</strong>
+                  <span id="mainDiffMeta" class="ll-main-diff-meta"></span>
+                </div>
+              </div>
+              <div class="ll-main-diff-actions">
+                <button id="mainDiffOpenSourceBtn" class="ll-btn sm" type="button" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                  <span>打开源码</span>
+                </button>
+                <button id="mainDiffRollbackBtn" class="ll-btn ghost sm" type="button" hidden>
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+                  <span>回滚至此版本</span>
+                </button>
+                <button id="mainDiffCloseBtn" class="ll-btn sm" type="button" title="返回 PDF 视图 (Esc)">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                  <span>关闭</span>
+                </button>
+              </div>
+            </header>
+            <div id="mainDiffFileTabs" class="ll-main-diff-tabs" role="tablist" aria-label="变更文件" hidden></div>
+            <div id="mainDiffBody" class="ll-main-diff-body"></div>
+          </section>
+        </div>
+      </section>
+
+      <div id="paneResizer" class="pane-resizer" role="separator" aria-label="调整左右分栏宽度" aria-orientation="vertical" tabindex="0"></div>
+
+      <!-- Right Panel: Annotations / Source Editor / Compile Log / History -->
+      <aside class="summary-pane" aria-label="批注与修改工作区">
+        <header class="summary-titlebar">
+          <svg class="summary-titlebar-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/><path d="M8 13h8"/><path d="M8 17h5"/></svg>
+          <h1 id="projectTitle" class="paper-title">正在加载工程…</h1>
+          <span id="compileStatusBadge" class="ll-status-badge" role="status">
+            <span class="ll-status-dot" aria-hidden="true"></span>
+            <span class="ll-status-text">—</span>
+          </span>
+        </header>
+
+        <div class="summary-content-shell">
+          <!-- TAB 1: Annotations & Revision -->
+          <div id="tabPanelAnnotations" class="reader-tab-panel active" role="tabpanel">
+            <div class="ll-panel-toolbar">
+              <div class="ll-filter-tabs" role="tablist" aria-label="批注筛选">
+                <button class="ll-filter-tab active" type="button" role="tab" aria-selected="true" data-ann-filter="pending">
+                  <span>待修改</span>
+                  <span class="ll-tab-count" data-ann-count="pending">0</span>
+                </button>
+                <button class="ll-filter-tab" type="button" role="tab" aria-selected="false" data-ann-filter="applied">
+                  <span>已应用</span>
+                  <span class="ll-tab-count" data-ann-count="applied">0</span>
+                </button>
+              </div>
+              <div id="appliedBatchActions" class="ll-batch-actions" hidden>
+                <button type="button" data-batch-action="expand" aria-controls="annotationsScroll">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 7 5-5 5 5M7 17l5 5 5-5"/></svg>
+                  <span>全部展开</span>
+                </button>
+                <button type="button" data-batch-action="collapse" aria-controls="annotationsScroll">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 3 5 5 5-5M7 21l5-5 5 5"/></svg>
+                  <span>全部收起</span>
+                </button>
+              </div>
+            </div>
+
+            <div id="annotationsScroll" class="ll-ann-scroll">
+              <div id="diffPreviewHost" hidden></div>
+              <div id="annotationsList" class="ll-ann-list"></div>
+              <div id="aiThinkingHost" class="ll-thinking-host" hidden></div>
+            </div>
+
+            <div id="aiComposer" class="ll-ai-composer">
+              <div class="ll-composer-field">
+                <label for="globalInstructionInput" class="ll-field-label">
+                  <span>全局修改要求</span>
+                  <span class="ll-field-optional">可选</span>
+                </label>
+                <textarea id="globalInstructionInput" class="ll-textarea" rows="2" placeholder="如：符合 IEEE 审稿风格、统一全文术语与符号并同步更新相关章节"></textarea>
+              </div>
+              <div class="ll-ai-composer-options">
+                <label class="ll-checkbox-label"><input id="autoCompileToggle" type="checkbox" checked /><span>修改后自动重编译</span></label>
+                <label class="ll-checkbox-label"><input id="previewBeforeApplyToggle" type="checkbox" /><span>应用前先预览 Diff</span></label>
+              </div>
+              <div class="ll-ai-composer-bar">
+                <select id="composerModelSelect" class="ll-model-select" title="选择模型配置" aria-label="选择模型配置"></select>
+                <button id="sendToAiBtn" class="ll-btn primary" type="button">
+                  <span id="sendToAiBtnText">应用修改</span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: LaTeX Source Viewer/Editor -->
+          <div id="tabPanelSource" class="reader-tab-panel" role="tabpanel">
+            <div class="ll-source-shell">
+              <div class="ll-source-bar">
+                <select id="sourceFileSelect" aria-label="选择源码文件"></select>
+                <button id="sourceSaveBtn" class="ll-btn sm" type="button">保存</button>
+                <button id="sourceSaveCompileBtn" class="ll-btn sm primary" type="button">保存并编译</button>
+              </div>
+              <div class="ll-code-wrap">
+                <div id="sourceLineGutter" class="ll-code-gutter">1</div>
+                <textarea id="sourceCodeEditor" class="ll-code-editor" spellcheck="false" wrap="soft"></textarea>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 3: Compile Settings & Log -->
+          <div id="tabPanelCompile" class="reader-tab-panel" role="tabpanel">
+            <div class="ll-compile-scroll">
+              <div class="ll-compile-section">
+                <div class="ll-section-title"><span>工程编译配置</span></div>
+                <div class="ll-compile-grid">
+                  <div class="ll-field-group">
+                    <label for="compileMainTexSelect" class="ll-field-label">主 .tex 文件</label>
+                    <select id="compileMainTexSelect" class="ll-select"></select>
+                  </div>
+                  <div class="ll-field-group">
+                    <label for="compileEngineSelect" class="ll-field-label">编译引擎</label>
+                    <select id="compileEngineSelect" class="ll-select">
+                      <option value="auto">自动选择</option>
+                      <option value="xelatex">XeLaTeX</option>
+                      <option value="pdflatex">pdfLaTeX</option>
+                      <option value="lualatex">LuaLaTeX</option>
+                      <option value="latexmk">latexmk</option>
+                      <option value="tectonic">Tectonic</option>
+                      <option value="builtin_preview">内置预览 (PyMuPDF)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="ll-compile-actions">
+                  <button id="compileTabRunBtn" class="ll-btn sm primary" type="button">立即编译</button>
+                  <button id="aiFixCompileBtn" class="ll-btn sm" type="button" hidden>修复编译错误</button>
+                </div>
+              </div>
+
+              <div id="compileErrorsBox" class="ll-compile-section" hidden>
+                <div class="ll-section-title"><span>错误与警告</span></div>
+                <div id="compileErrorsList" class="ll-compile-errors-list"></div>
+              </div>
+
+              <div class="ll-compile-section">
+                <div class="ll-section-title">
+                  <span>编译输出日志</span>
+                  <span id="compileTimeLabel" class="ll-meta-text"></span>
+                </div>
+                <pre id="compileLogPre" class="ll-log-pre">尚未编译</pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 4: Revision History & Rollback -->
+          <div id="tabPanelHistory" class="reader-tab-panel" role="tabpanel">
+            <div id="historyScroll" class="ll-history-scroll"></div>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Far-right Activity Bar -->
+      <nav class="reader-side-rail" role="tablist" aria-label="右侧功能切换">
+        <button class="reader-tab active" type="button" role="tab" data-tab="annotations" title="批注与修改" aria-selected="true">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M13 8H7"/><path d="M17 12H7"/></svg>
+          <span id="tabPendingBadge" class="reader-tab-badge" hidden>0</span>
+        </button>
+        <button class="reader-tab" type="button" role="tab" data-tab="source" title="LaTeX 源码编辑" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+        </button>
+        <button class="reader-tab" type="button" role="tab" data-tab="compile" title="编译配置与日志" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m7 11 2-2-2-2"/><path d="M11 13h4"/><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/></svg>
+        </button>
+        <button class="reader-tab" type="button" role="tab" data-tab="history" title="版本历史" aria-selected="false">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>
+        </button>
+      </nav>
+    </main>
+
+    <script type="module" src="./assets/js/pages/workspace.js?v=21"></script>
+  </body>
+</html>

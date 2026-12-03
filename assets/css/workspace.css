@@ -1,0 +1,420 @@
+/* Shared workspace tokens and controls. Load after styles.css, before page styles. */
+body.workspace-page {
+  --note-canvas: #fafaf8;
+  --note-ink: #24272b;
+  --note-secondary: #73777d;
+  --note-tertiary: #9ca0a5;
+  --note-line: #eaeceb;
+  --note-hover: #f2f3f1;
+  --note-active: #eaebe9;
+  --note-link: #4776a8;
+  --note-selection: #dfe8ef;
+  --note-focus: #92999f;
+  --note-space-1: 4px;
+  --note-space-2: 8px;
+  --note-space-3: 12px;
+  --note-space-4: 16px;
+  --note-space-6: 24px;
+  --note-space-8: 32px;
+  --note-space-12: 48px;
+  --note-space-16: 64px;
+  --note-radius: 6px;
+  --note-menu-radius: 9px;
+  --note-menu-shadow: 0 4px 16px rgb(36 39 43 / 7%), 0 1px 3px rgb(36 39 43 / 3%);
+  --note-duration: 150ms;
+  --note-font: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --note-mono: "SFMono-Regular", "Cascadia Code", Consolas, "PingFang SC", "Microsoft YaHei", monospace;
+  --note-font-size: 15px;
+  --note-ui-size: 13px;
+  --note-line-height: 1.78;
+  --note-document-width: 900px;
+  --note-button-size: 32px;
+  --note-header-height: 52px;
+  --note-rail-width: 48px;
+  --note-side-width: 44px;
+  /* Existing shared components inherit the same quiet palette. */
+  --bg: var(--note-canvas);
+  --panel: var(--note-canvas);
+  --panel-muted: var(--note-hover);
+  --ink: var(--note-ink);
+  --muted: var(--note-secondary);
+  --line: var(--note-line);
+  --line-strong: #d5d8d6;
+  --soft: var(--note-hover);
+  --soft-strong: var(--note-active);
+  --accent: var(--note-link);
+  --accent-strong: var(--note-ink);
+  --shadow-sm: var(--note-menu-shadow);
+  --shadow-lg: var(--note-menu-shadow);
+  background: var(--note-canvas);
+  color: var(--note-ink);
+  font-family: var(--note-font);
+  -webkit-font-smoothing: antialiased;
+}
+
+.workspace-page ::selection { background: var(--note-selection); }
+.workspace-page * {
+  scrollbar-width: thin;
+  scrollbar-color: #d8dad7 transparent;
+}
+.workspace-page ::-webkit-scrollbar { width: 6px; height: 6px; }
+.workspace-page ::-webkit-scrollbar-thumb { border-radius: 3px; background: #d8dad7; }
+.workspace-page ::-webkit-scrollbar-track { background: transparent; }
+.workspace-page button {
+  font-family: inherit;
+  box-shadow: none;
+  transform: none;
+  transition: background-color var(--note-duration) ease-out, color var(--note-duration) ease-out;
+}
+.workspace-page button:hover:not(:disabled) { box-shadow: none; transform: none; }
+.workspace-page :is(button, input, textarea, [tabindex]):focus-visible {
+  outline: 1px solid var(--note-focus);
+  outline-offset: 2px;
+}
+
+/* Settings share the workspace typography; tokens stay local to the dialog. */
+#cloudConfigOverlay {
+  --settings-bg: var(--note-canvas, #fafaf8);
+  --settings-input: #fff;
+  --settings-ink: var(--note-ink, #24272b);
+  --settings-secondary: var(--note-secondary, #73777d);
+  --settings-line: var(--note-line, #eaeceb);
+  --settings-hover: var(--note-hover, #f2f3f1);
+  --settings-focus: var(--note-focus, #92999f);
+  --settings-danger: #ad4540;
+  --settings-radius: 6px;
+  --settings-group-gap: 24px;
+  --settings-field-gap: 20px;
+  position: fixed;
+  z-index: 160;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: 24px 16px;
+  background: rgb(26 26 26 / 18%);
+  color: var(--settings-ink);
+}
+
+#cloudConfigForm {
+  display: flex;
+  flex-direction: column;
+  width: min(960px, 100%);
+  height: min(760px, 85vh);
+  height: min(760px, 85dvh);
+  max-height: calc(100dvh - 48px);
+  min-height: 0;
+  margin: 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--settings-line);
+  border-radius: 10px;
+  background: var(--settings-bg);
+  color: var(--settings-ink);
+  box-shadow: 0 8px 32px rgb(0 0 0 / 9%), 0 1px 4px rgb(0 0 0 / 4%);
+  backdrop-filter: none;
+  font: 400 13px/1.5 var(--note-font, system-ui, sans-serif);
+  text-align: left;
+}
+
+#cloudConfigForm:focus { outline: none; }
+#cloudConfigForm :is(h2, h3, h4, p, dl, dd) { margin: 0; }
+#cloudConfigForm svg {
+  flex: 0 0 auto;
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+#cloudConfigForm .cloud-config-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 56px;
+  padding: 12px 20px 12px 24px;
+  border-bottom: 1px solid var(--settings-line);
+}
+#cloudConfigForm .cloud-config-header h2 { font-size: 14px; font-weight: 600; }
+#cloudConfigForm .drawer-close-button {
+  display: grid;
+  place-items: center;
+  width: 28px;
+  min-width: 28px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--settings-radius);
+  background: transparent;
+  color: var(--settings-secondary);
+}
+#cloudConfigForm .drawer-close-button::before,
+#cloudConfigForm .drawer-close-button::after { width: 13px; height: 1px; }
+#cloudConfigForm .settings-split {
+  flex: 1;
+  display: grid;
+  grid-template-columns: 200px minmax(0, 1fr);
+  min-height: 0;
+  overflow: hidden;
+  gap: 0;
+}
+#cloudConfigForm .settings-nav {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  padding: 12px;
+  border-right: 1px solid var(--settings-line);
+}
+#cloudConfigForm .settings-nav-item {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 38px;
+  padding: 6px 12px;
+  border: 0;
+  border-radius: var(--settings-radius);
+  background: transparent;
+  color: var(--settings-secondary);
+  font-size: 13px;
+  font-weight: 500;
+  text-align: left;
+}
+#cloudConfigForm .settings-nav-item.is-active { background: var(--settings-hover); color: var(--settings-ink); }
+#cloudConfigForm .settings-nav-item:hover:not(:disabled) { background: var(--settings-hover); color: var(--settings-ink); }
+#cloudConfigForm .settings-nav-item:active:not(:disabled) { background: var(--note-active, #eaebe9); }
+#cloudConfigForm .settings-nav-item svg { width: 17px; height: 17px; }
+#cloudConfigForm .settings-content {
+  min-width: 0;
+  min-height: 0;
+  height: auto;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+}
+#cloudConfigForm .settings-page {
+  display: grid;
+  align-content: start;
+  gap: var(--settings-group-gap);
+  min-width: 0;
+  height: auto;
+  padding: 24px 32px 28px;
+}
+#cloudConfigForm .settings-page:focus-visible { outline-offset: -4px; }
+#cloudConfigForm .settings-page-heading h3 { font-size: 20px; font-weight: 600; letter-spacing: -.2px; }
+#cloudConfigForm .settings-page-heading p { margin-top: 5px; color: var(--settings-secondary); font-size: 12px; line-height: 1.6; }
+#cloudConfigForm .settings-profile-toolbar { display: flex; align-items: flex-end; gap: 8px; min-width: 0; }
+#cloudConfigForm .settings-profile-toolbar > .settings-field { flex: 1; }
+#cloudConfigForm .settings-group { min-width: 0; }
+#cloudConfigForm .settings-group > h4,
+#cloudConfigForm .settings-group-heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 28px;
+  padding-bottom: 10px;
+  margin-bottom: 16px;
+  border-bottom: 1px solid var(--settings-line);
+}
+#cloudConfigForm h4 { font-size: 12px; font-weight: 500; color: var(--settings-ink); }
+#cloudConfigForm .settings-fields { display: grid; gap: var(--settings-field-gap); }
+#cloudConfigForm .settings-field { display: grid; gap: 6px; min-width: 0; }
+#cloudConfigForm .settings-field-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; min-width: 0; }
+#cloudConfigForm label { display: block; color: var(--settings-secondary); font-size: 12px; font-weight: 500; }
+#cloudConfigForm :is(input:not([type="checkbox"]), textarea, select) {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 11px;
+  border: 1px solid var(--settings-line);
+  border-radius: var(--settings-radius);
+  background: var(--settings-input);
+  color: var(--settings-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 400;
+  line-height: 1.5;
+  box-shadow: none;
+  transition: border-color 140ms ease-out, background-color 140ms ease-out;
+}
+#cloudConfigForm select { padding-right: 28px; text-overflow: ellipsis; }
+#cloudConfigForm :is(input, textarea)::placeholder { color: #999994; opacity: 1; }
+#cloudConfigForm :is(input:not([type="checkbox"]), textarea, select):hover:not(:disabled) { border-color: #cdcdc8; }
+#cloudConfigForm :is(input:not([type="checkbox"]), textarea, select):focus {
+  border-color: var(--settings-focus);
+  outline: none;
+  box-shadow: none;
+}
+#cloudConfigForm :is(button, input, textarea, select):disabled { opacity: .45; cursor: default; }
+#cloudConfigForm button { cursor: pointer; transition: background-color 140ms ease-out, border-color 140ms ease-out, color 140ms ease-out; }
+#cloudConfigForm button:hover:not(:disabled) { transform: none; box-shadow: none; }
+#cloudConfigForm :is(button, .settings-switch, [tabindex]):focus-visible { outline: 1px solid var(--settings-focus); outline-offset: 2px; }
+#cloudConfigForm .settings-button {
+  display: inline-flex;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 38px;
+  min-height: 38px;
+  padding: 0 12px;
+  border: 1px solid var(--settings-line);
+  border-radius: var(--settings-radius);
+  background: var(--settings-input);
+  color: var(--settings-ink);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+}
+#cloudConfigForm .settings-icon-button { width: 38px; padding: 0; }
+#cloudConfigForm .settings-model-control { display: flex; align-items: center; gap: 8px; min-width: 0; }
+#cloudConfigForm .settings-model-control select { flex: 1; min-width: 0; }
+#cloudConfigForm .settings-model-control .settings-button { min-width: 82px; }
+#cloudConfigForm .settings-icon-button circle { fill: currentColor; stroke: none; }
+#cloudConfigForm :is(.settings-button, .settings-secret-toggle, .drawer-close-button):hover:not(:disabled) { background: var(--settings-hover); color: var(--settings-ink); }
+#cloudConfigForm .settings-menu-wrap { position: relative; flex: 0 0 auto; }
+#cloudConfigForm .settings-menu {
+  position: absolute;
+  z-index: 2;
+  top: calc(100% + 6px);
+  right: 0;
+  width: 170px;
+  padding: 4px;
+  border: 1px solid var(--settings-line);
+  border-radius: var(--settings-radius);
+  background: var(--settings-input);
+  box-shadow: var(--note-menu-shadow);
+}
+#cloudConfigForm .settings-menu button { width: 100%; min-height: 32px; padding: 6px 9px; border: 0; border-radius: 4px; background: transparent; color: var(--settings-danger); font: inherit; font-size: 12px; text-align: left; }
+#cloudConfigForm .settings-menu button:hover:not(:disabled) { background: #fcf1f0; }
+#cloudConfigForm .settings-secret-wrap { position: relative; display: flex; align-items: center; min-width: 0; }
+#cloudConfigForm .settings-secret-wrap input { padding-right: 40px; }
+#cloudConfigForm .settings-secret-toggle { position: absolute; right: 4px; display: grid; place-items: center; width: 30px; height: 30px; min-height: 30px; padding: 0; border: 0; border-radius: 4px; background: transparent; color: var(--settings-secondary); }
+#cloudConfigForm .settings-eye-closed { display: none; }
+#cloudConfigForm .settings-secret-toggle[aria-pressed="true"] .settings-eye-open { display: none; }
+#cloudConfigForm .settings-secret-toggle[aria-pressed="true"] .settings-eye-closed { display: inline; }
+#cloudConfigForm .settings-hint { margin-top: 6px; color: var(--settings-secondary); font-size: 11px; line-height: 1.6; font-weight: 400; }
+#cloudConfigForm .settings-field .settings-hint { margin-top: 0; }
+#cloudConfigForm .ai-api-test-row { display: flex; align-items: flex-start; gap: 12px; margin-top: 18px; }
+#cloudConfigForm .ai-api-test-status { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; min-width: 0; padding-top: 10px; color: var(--settings-secondary); font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+#cloudConfigForm .ai-api-status-indicator { display: none; flex: 0 0 auto; width: 5px; height: 5px; border-radius: 50%; background: var(--settings-secondary); }
+#cloudConfigForm .ai-api-test-status:is(.testing, .ok, .error) .ai-api-status-indicator { display: inline-block; }
+#cloudConfigForm .ai-api-test-status.ok .ai-api-status-indicator { background: #608266; }
+#cloudConfigForm .ai-api-test-status.error .ai-api-status-indicator { background: var(--settings-danger); }
+#cloudConfigForm .ai-api-status-main { color: var(--settings-ink); font-weight: 400; }
+#cloudConfigForm .ai-api-test-status.error .ai-api-status-sub { flex-basis: 100%; }
+#cloudConfigForm .settings-preference-row { display: flex; align-items: center; justify-content: space-between; gap: 24px; }
+#cloudConfigForm .settings-preference-row label { color: var(--settings-ink); font-size: 13px; }
+#cloudConfigForm .settings-preference-row .settings-hint { max-width: 360px; margin-top: 3px; }
+#cloudConfigForm .settings-switch {
+  appearance: none;
+  flex: 0 0 auto;
+  position: relative;
+  width: 30px;
+  min-width: 30px;
+  height: 18px;
+  min-height: 18px;
+  margin: 0;
+  padding: 0;
+  border: 1px solid #d4d4cf;
+  border-radius: 10px;
+  background: #e2e2de;
+  box-shadow: none;
+  cursor: pointer;
+  transition: background-color 140ms ease-out, border-color 140ms ease-out;
+}
+#cloudConfigForm .settings-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 12px; height: 12px; border-radius: 50%; background: #fff; transition: left 140ms ease-out; }
+#cloudConfigForm .settings-switch:checked { background: #555550; border-color: #555550; }
+#cloudConfigForm .settings-switch:checked::after { left: 14px; }
+#cloudConfigForm .settings-switch:hover:not(:disabled) { border-color: #999991; }
+#cloudConfigForm .settings-switch:focus { outline: none; }
+#cloudConfigForm .settings-switch:focus-visible { outline: 1px solid var(--settings-focus); outline-offset: 3px; }
+#cloudConfigForm .settings-sync-group .settings-group-heading { margin-bottom: 12px; padding-bottom: 9px; }
+#cloudConfigForm .settings-text-button { min-height: 22px; padding: 0 3px; border: 0; border-radius: 3px; background: transparent; color: var(--settings-secondary); font: inherit; font-size: 11px; }
+#cloudConfigForm .settings-text-button:hover:not(:disabled) { background: var(--settings-hover); color: var(--settings-ink); }
+#cloudConfigForm .settings-sync-status { display: grid; gap: 7px; font-size: 12px; }
+#cloudConfigForm .settings-sync-status > div { display: grid; grid-template-columns: 82px minmax(0, 1fr); gap: 12px; }
+#cloudConfigForm .settings-sync-status dt { color: var(--settings-secondary); }
+#cloudConfigForm .settings-sync-status dd { color: var(--settings-ink); overflow-wrap: anywhere; }
+#cloudConfigForm .settings-inline-error { color: var(--settings-danger); font-size: 12px; overflow-wrap: anywhere; }
+#cloudConfigForm #settingsSyncError { margin-top: 10px; }
+#cloudConfigForm .settings-footer { flex: 0 0 46px; display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 46px; padding: 0 24px; border-top: 1px solid var(--settings-line); color: var(--settings-secondary); font-size: 12px; }
+#cloudConfigForm .settings-save-state { display: flex; align-items: center; gap: 10px; min-width: 0; }
+#cloudConfigForm #settingsSaveStatus { min-width: 0; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+#cloudConfigForm #settingsSaveRetry { flex: 0 0 auto; font-size: 12px; text-decoration: underline; text-underline-offset: 3px; }
+#cloudConfigForm .settings-keyboard-hint { flex: 0 0 auto; display: inline-flex; align-items: center; gap: 6px; color: #92928b; }
+#cloudConfigForm kbd { padding: 0 4px; border: 1px solid var(--settings-line); border-radius: 3px; font: inherit; font-size: 10px; }
+#cloudConfigForm .settings-modules-hint { margin: 0 0 16px; font-size: 12px; }
+#cloudConfigForm :is(.settings-module-columns, .settings-module-row) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 200px 40px;
+  align-items: center;
+  column-gap: 20px;
+}
+#cloudConfigForm .settings-module-columns { padding-bottom: 10px; color: var(--settings-secondary); font-size: 12px; }
+#cloudConfigForm .settings-think-heading { position: relative; justify-self: center; cursor: help; }
+#cloudConfigForm .settings-tooltip { position: absolute; z-index: 3; top: calc(100% + 8px); right: 0; width: 220px; padding: 8px 10px; border: 1px solid var(--settings-line); border-radius: var(--note-menu-radius, 9px); background: var(--settings-input); color: var(--settings-ink); box-shadow: var(--note-menu-shadow); font-size: 12px; line-height: 1.6; visibility: hidden; opacity: 0; transition: opacity 150ms ease-out, visibility 150ms ease-out; }
+#cloudConfigForm .settings-think-heading:is(:hover, :focus-visible) .settings-tooltip { visibility: visible; opacity: 1; }
+#cloudConfigForm .settings-module-row { min-height: 76px; padding: 8px 0 0; border-top: 1px solid #ecedeb; transition: background-color 150ms ease-out; }
+#cloudConfigForm .settings-module-row:hover { background: var(--settings-hover); }
+#cloudConfigForm .settings-module-row > div { min-width: 0; }
+#cloudConfigForm .settings-module-description { padding-bottom: 8px; }
+#cloudConfigForm .settings-module-row label { color: var(--settings-ink); font-size: 14px; font-weight: 500; }
+#cloudConfigForm .settings-module-row .settings-hint { margin-top: 2px; font-size: 12px; line-height: 1.5; overflow-wrap: anywhere; }
+#cloudConfigForm .settings-module-select { position: relative; margin-bottom: 8px; }
+#cloudConfigForm .settings-module-select::after { content: ""; position: absolute; top: 13px; right: 12px; width: 5px; height: 5px; border-right: 1px solid var(--settings-secondary); border-bottom: 1px solid var(--settings-secondary); transform: rotate(45deg); pointer-events: none; }
+#cloudConfigForm .settings-module-row select { appearance: none; height: 35px; min-height: 35px; font-size: 13px; }
+#cloudConfigForm .settings-module-row select.is-inherited { color: transparent; }
+#cloudConfigForm .settings-module-row select option { color: var(--settings-ink); background: var(--settings-input); }
+#cloudConfigForm .settings-inherited-label { position: absolute; inset: 0 28px 0 12px; display: flex; align-items: center; pointer-events: none; font-size: 13px; }
+#cloudConfigForm .settings-module-select select:disabled + .settings-inherited-label { opacity: .45; }
+#cloudConfigForm .settings-module-row > .settings-switch { justify-self: center; margin-bottom: 8px; }
+#cloudConfigForm .settings-prompt-disclosure { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 3px; }
+#cloudConfigForm .settings-prompt-toggle { display: inline-flex; align-items: center; gap: 5px; min-height: 18px; padding: 0; border: 0; border-radius: 3px; background: transparent; color: var(--settings-secondary); font: inherit; font-size: 12px; }
+#cloudConfigForm .settings-prompt-toggle::before { content: ""; width: 5px; height: 5px; margin: 0 2px; border-right: 1px solid currentColor; border-bottom: 1px solid currentColor; transform: rotate(-45deg); transition: transform 150ms ease-out; }
+#cloudConfigForm .settings-prompt-toggle[aria-expanded="true"]::before { transform: rotate(45deg); }
+#cloudConfigForm .settings-prompt-toggle:hover { color: var(--settings-ink); }
+#cloudConfigForm .settings-custom-marker { color: var(--note-tertiary, #9ca0a5); font-size: 11px; }
+#cloudConfigForm .settings-module-prompt { grid-column: 1 / -1; display: grid; grid-template-rows: 0fr; visibility: hidden; transition: grid-template-rows 150ms ease-out, visibility 150ms ease-out; }
+#cloudConfigForm .settings-module-prompt.is-expanded { grid-template-rows: 1fr; visibility: visible; }
+#cloudConfigForm .settings-module-prompt-inner { min-height: 0; overflow: hidden; }
+#cloudConfigForm .settings-module-prompt textarea { height: 100px; min-height: 100px; max-height: 320px; padding: 9px 11px; resize: vertical; background: var(--settings-input); }
+#cloudConfigForm .settings-module-prompt .settings-hint { margin: 6px 0 14px; }
+#cloudConfigForm .settings-visually-hidden { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (min-width: 641px) and (max-width: 860px) {
+  #cloudConfigForm .settings-page { padding-right: 24px; padding-left: 24px; }
+  #cloudConfigForm .settings-split { grid-template-columns: 190px minmax(0, 1fr); }
+  #cloudConfigForm :is(.settings-module-columns, .settings-module-row) { grid-template-columns: minmax(0, 1fr) 180px 36px; column-gap: 12px; }
+}
+
+@media (max-width: 640px) {
+  #cloudConfigOverlay { padding: 12px; }
+  #cloudConfigForm { max-height: calc(100dvh - 24px); height: min(760px, calc(100dvh - 24px)); }
+  #cloudConfigForm .settings-split { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  #cloudConfigForm .settings-nav { flex-direction: row; flex-wrap: wrap; gap: 4px; padding: 8px 12px; border-right: 0; border-bottom: 1px solid var(--settings-line); }
+  #cloudConfigForm .settings-nav-item { width: auto; padding: 6px 10px; }
+  #cloudConfigForm .settings-page { padding: 20px; }
+  #cloudConfigForm .settings-content { min-height: 0; }
+  #cloudConfigForm .settings-field-pair { grid-template-columns: minmax(0, 1fr); gap: var(--settings-field-gap); }
+  #cloudConfigForm .settings-profile-toolbar { gap: 6px; }
+  #cloudConfigForm .settings-button { padding: 0 10px; }
+  #cloudConfigForm .settings-icon-button { width: 32px; padding: 0; }
+  #cloudConfigForm .settings-footer { padding: 0 20px; }
+  #cloudConfigForm .settings-module-columns { grid-template-columns: minmax(0, 1fr) 40px; gap: 12px; }
+  #cloudConfigForm .settings-module-columns > span:first-child { display: none; }
+  #cloudConfigForm .settings-module-row { grid-template-columns: minmax(0, 1fr) 40px; column-gap: 12px; }
+  #cloudConfigForm .settings-module-description { grid-column: 1 / -1; padding-bottom: 8px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #cloudConfigForm *, #cloudConfigForm *::after { transition: none; }
+}

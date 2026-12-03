@@ -1,0 +1,13 @@
+\section{Introduction}
+\label{sec:intro}
+
+Unmanned aerial vehicles (UAVs) have been widely deployed in search-and-rescue, industrial inspection, and autonomous delivery. In these real-world scenarios, onboard planners must rapidly generate dynamically feasible and collision-free trajectories from partial, noisy perception inputs. Traditional gradient-based trajectory optimization methods \cite{zhou2021ego} rely on local signed distance fields and convex corridor approximations, which frequently fail when the robot encounters non-convex obstacle topologies or sudden moving hazards.
+
+Recent generative modeling advances—particularly denoising diffusion probabilistic models (DDPMs) \cite{ho2020denoising}—have shown strong capability in capturing multimodal trajectory distributions directly from expert demonstrations. However, vanilla diffusion planners suffer from two practical limitations: (i) iterative reverse denoising incurs excessive inference latency on resource-constrained onboard computers, and (ii) unconstrained samples can still violate kinematic limits or graze obstacle boundaries.
+
+To bridge this gap, we propose SafeDiff-Plan with three primary contributions:
+\begin{itemize}
+  \item A lightweight conditional diffusion backbone utilizing cross-attention over compact local occupancy tokens to capture multimodal homotopy classes.
+  \item An analytical Control Barrier Function (CBF) safety filter embedded directly into the final denoising steps to guarantee forward invariance of the safe set.
+  \item Comprehensive validation in both high-fidelity cluttered simulations and real-world quadrotor flight tests showing significant gains over optimization and RL baselines.
+\end{itemize}

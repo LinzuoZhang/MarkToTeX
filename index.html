@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>工程库 - MarkToTeX</title>
+    <link rel="icon" type="image/jpeg" href="./assets/figure.jpg" />
+    <link rel="stylesheet" href="./assets/css/styles.css" />
+    <link rel="stylesheet" href="./assets/css/workspace.css" />
+    <link rel="stylesheet" href="./assets/css/note.css" />
+    <link rel="stylesheet" href="./assets/css/library.css" />
+    <link rel="stylesheet" href="./assets/css/mark_to_tex.css" />
+  </head>
+  <body class="workspace-page library-page">
+    <main id="libraryView" class="library-view" aria-label="LaTeX 论文工程库">
+      <div class="library-layout">
+        <aside class="category-panel">
+          <div class="brand-lockup library-brand">
+            <img class="site-logo" src="./assets/figure.jpg" alt="" aria-hidden="true" />
+            <div>
+              <h1>MarkToTeX</h1>
+              <span class="brand-subtitle">AI LaTeX 论文审校工作台</span>
+            </div>
+          </div>
+          <div id="categoryTree" class="category-tree">
+            <div id="categoryMainRows"></div>
+            <div style="padding: 8px 4px 0;">
+              <button id="addCategoryBtn" class="ll-btn ghost sm" type="button" style="width:100%;justify-content:flex-start;">
+                <svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
+                <span>新建分类</span>
+              </button>
+            </div>
+          </div>
+          <div class="library-footer-actions">
+            <button id="settingsButton" class="settings-trigger" type="button" aria-label="设置" title="设置（AI 接口与编译引擎）">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 15.5A3.5 3.5 0 1 0 12 8a3.5 3.5 0 0 0 0 7.5z" />
+                <path d="M19.4 15a1.8 1.8 0 0 0 .36 2l.06.06a2.1 2.1 0 0 1-2.97 2.97l-.06-.06a1.8 1.8 0 0 0-2-.36 1.8 1.8 0 0 0-1.1 1.65V21.5a2.1 2.1 0 0 1-4.2 0v-.09a1.8 1.8 0 0 0-1.1-1.65 1.8 1.8 0 0 0-2 .36l-.06.06a2.1 2.1 0 0 1-2.97-2.97l.06-.06a1.8 1.8 0 0 0 .36-2 1.8 1.8 0 0 0-1.65-1.1H2a2.1 2.1 0 0 1 0-4.2h.09a1.8 1.8 0 0 0 1.65-1.1 1.8 1.8 0 0 0-.36-2l-.06-.06a2.1 2.1 0 0 1 2.97-2.97l.06.06a1.8 1.8 0 0 0 2 .36 1.8 1.8 0 0 0 1.1-1.65V2.4a2.1 2.1 0 0 1 4.2 0v.09a1.8 1.8 0 0 0 1.1 1.65 1.8 1.8 0 0 0 2-.36l.06-.06a2.1 2.1 0 0 1 2.97 2.97l-.06.06a1.8 1.8 0 0 0-.36 2 1.8 1.8 0 0 0 1.65 1.1H22a2.1 2.1 0 0 1 0 4.2h-.09A1.8 1.8 0 0 0 19.4 15z" />
+              </svg>
+            </button>
+            <button id="refreshProjectsButton" class="sync-refresh-button" type="button" aria-label="刷新工程列表" title="刷新工程列表">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M20 11a8.1 8.1 0 0 0-15.5-2" />
+                <path d="M4 5v4h4" />
+                <path d="M4 13a8.1 8.1 0 0 0 15.5 2" />
+                <path d="M20 19v-4h-4" />
+              </svg>
+            </button>
+          </div>
+        </aside>
+
+        <div id="libraryLayoutResizer" class="library-layout-resizer" role="separator" aria-orientation="vertical"></div>
+
+        <section class="paper-list-panel">
+          <div class="paper-list-header">
+            <div>
+              <h2 id="currentCategoryName">全部工程</h2>
+              <p id="libraryStatus" role="status"></p>
+            </div>
+            <div class="upload-form">
+              <label class="category-search">
+                <svg class="library-search-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path></svg>
+                <input id="librarySearchInput" type="search" placeholder="搜索论文工程或主文件" autocomplete="off" />
+              </label>
+              <button id="createDemoButton" class="ll-btn sm" type="button" title="创建一个包含多章节的示例 LaTeX 论文工程">
+                <svg viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8L12 3z"/></svg>
+                <span>示例论文</span>
+              </button>
+              <div class="upload-menu-wrap" style="position:relative;">
+                <button id="importMenuButton" class="ll-btn sm primary" type="button" aria-haspopup="menu" aria-expanded="false">
+                  <svg viewBox="0 0 24 24"><path d="M12 3v12"/><path d="m7 8 5-5 5 5"/><path d="M5 15v4h14v-4"/></svg>
+                  <span>导入 LaTeX 工程</span>
+                </button>
+                <div id="importMenu" class="upload-menu ll-import-dropdown" role="menu" hidden>
+                  <label class="upload-drop-option" style="margin:0;cursor:pointer;">
+                    <input id="zipFileInput" type="file" accept=".zip,application/zip" hidden />
+                    <span class="upload-drop-box" style="padding:14px;">
+                      <strong>上传 LaTeX 工程压缩包 (.zip)</strong>
+                      <small>点击选择或直接将 .zip 拖入窗口</small>
+                    </span>
+                  </label>
+                  <label class="ll-btn" style="width:100%;cursor:pointer;">
+                    <input id="folderFileInput" type="file" webkitdirectory directory multiple hidden />
+                    <svg viewBox="0 0 24 24"><path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/></svg>
+                    <span>选择本地 LaTeX 文件夹上传</span>
+                  </label>
+                  <div class="ll-import-divider"></div>
+                  <div class="ll-import-local-box">
+                    <label for="localPathInput">或直接从本机目录路径导入（支持修改后回写）</label>
+                    <div class="ll-import-local-row">
+                      <input id="localPathInput" type="text" placeholder="例如：E:\Paper\my_icra_paper" autocomplete="off" />
+                      <button id="localPathImportBtn" class="ll-btn sm primary" type="button">导入</button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="paper-list-stage">
+            <div id="projectList" class="paper-list"></div>
+          </div>
+        </section>
+
+        <div id="paperInfoResizer" class="paper-info-resizer" role="separator" aria-orientation="vertical"></div>
+
+        <aside id="projectInfoPanel" class="paper-info-panel" aria-label="工程详情" style="width:310px;flex:0 0 310px;border-left:1px solid var(--note-line);"></aside>
+      </div>
+    </main>
+
+    <script type="module" src="./assets/js/pages/library.js"></script>
+  </body>
+</html>

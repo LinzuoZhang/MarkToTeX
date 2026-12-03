@@ -1,0 +1,3432 @@
+/* MarkToTeX extensions on top of Paper Lantern's quiet warm-paper workspace theme. */
+
+/* === Shared Quiet Badges & Buttons === */
+.ll-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--note-hover);
+  color: var(--note-secondary);
+  font-size: 11px;
+  font-weight: 500;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.ll-pill.ok { background: #e8f5ee; color: #247851; }
+.ll-pill.warn { background: #fdf3e3; color: #8c5a18; }
+.ll-pill.err { background: #fbeae7; color: #ad4540; }
+.ll-pill.accent { background: #eaf1f8; color: #366291; }
+
+.ll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 32px;
+  padding: 5px 12px;
+  border: 1px solid var(--note-line);
+  border-radius: var(--note-radius);
+  background: #fff;
+  color: var(--note-ink);
+  font-size: 12.5px;
+  font-weight: 500;
+  cursor: pointer;
+}
+.ll-btn:hover:not(:disabled) { background: var(--note-hover); border-color: #d4d7d5; }
+.ll-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.ll-btn.primary {
+  border-color: var(--note-ink);
+  background: var(--note-ink);
+  color: #fff;
+}
+.ll-btn.primary:hover:not(:disabled) { background: #373c42; border-color: #373c42; }
+.ll-btn.accent {
+  border-color: #4776a8;
+  background: #4776a8;
+  color: #fff;
+}
+.ll-btn.accent:hover:not(:disabled) { background: #3b6591; border-color: #3b6591; }
+.ll-btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--note-secondary);
+}
+.ll-btn.ghost:hover:not(:disabled) { background: var(--note-hover); color: var(--note-ink); }
+.ll-btn.active {
+  border-color: #4776a8;
+  background: #eaf1f8;
+  color: #2f5c8d;
+}
+.ll-btn.danger { color: #ad4540; }
+.ll-btn.danger:hover:not(:disabled) { background: #fbeae7; border-color: #efccc6; }
+.ll-btn.sm { min-height: 26px; padding: 3px 8px; font-size: 11.5px; }
+.ll-btn svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+
+.ll-toast {
+  position: fixed;
+  left: 50%;
+  bottom: 22px;
+  z-index: 300;
+  transform: translateX(-50%);
+  padding: 8px 16px;
+  border: 1px solid var(--note-line);
+  border-radius: 8px;
+  background: #24272b;
+  color: #fafaf8;
+  font-size: 12.5px;
+  box-shadow: var(--note-menu-shadow);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease;
+}
+.ll-toast.visible { opacity: 1; }
+.ll-toast.error { background: #9c3832; }
+
+/* === Library Home Customizations === */
+.library-page .brand-subtitle {
+  display: block;
+  margin-top: 1px;
+  color: var(--note-tertiary);
+  font-size: 10.5px;
+  font-weight: 400;
+}
+.library-page .ll-import-dropdown {
+  width: 340px;
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.library-page .ll-import-divider {
+  height: 1px;
+  background: var(--note-line);
+}
+.library-page .ll-import-local-box {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.library-page .ll-import-local-box label {
+  font-size: 11.5px;
+  color: var(--note-secondary);
+  font-weight: 500;
+}
+.library-page .ll-import-local-row {
+  display: flex;
+  gap: 6px;
+}
+.library-page .ll-import-local-row input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 9px;
+  border: 1px solid var(--note-line);
+  border-radius: var(--note-radius);
+  background: #fff;
+  color: var(--note-ink);
+  font-size: 12px;
+}
+.library-page .ll-project-info-card {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 18px 20px;
+  height: 100%;
+  overflow-y: auto;
+}
+.library-page .ll-info-title {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 1.45;
+  color: var(--note-ink);
+}
+.library-page .ll-info-subtitle {
+  margin: 4px 0 0;
+  font-size: 12px;
+  color: var(--note-secondary);
+  line-height: 1.5;
+}
+.library-page .ll-info-meta {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 12px 0;
+  border-top: 1px solid var(--note-line);
+  border-bottom: 1px solid var(--note-line);
+}
+.library-page .ll-info-meta-row {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 12px;
+}
+.library-page .ll-info-meta-row dt { color: var(--note-secondary); }
+.library-page .ll-info-meta-row dd { margin: 0; color: var(--note-ink); text-align: right; word-break: break-all; }
+.library-page .ll-info-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.library-page .ll-info-actions-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.library-page .paper-table-row.is-selected td {
+  background: var(--note-active);
+}
+.library-page .ll-empty-library {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  padding: 64px 24px;
+  color: var(--note-secondary);
+  text-align: center;
+}
+.library-page .ll-empty-library h3 {
+  margin: 0;
+  font-size: 15px;
+  color: var(--note-ink);
+  font-weight: 500;
+}
+.library-page .ll-empty-library p {
+  margin: 0;
+  max-width: 420px;
+  font-size: 12.5px;
+  line-height: 1.7;
+}
+.library-page .ll-empty-actions {
+  display: flex;
+  gap: 10px;
+  margin-top: 6px;
+}
+
+/* === Workspace Page Layout & Neutral IDE Palette === */
+.paper-reader-page.latex-workspace-page {
+  --summary-pane-width: 420px;
+  --note-canvas: #ffffff;
+  --note-ink: #18181b;
+  --note-secondary: #52525b;
+  --note-tertiary: #71717a;
+  --note-line: #e5e7eb;
+  --note-hover: #f3f4f6;
+  --note-active: #e4e4e7;
+  --note-focus: #18181b;
+  --note-header-height: 48px;
+  --note-radius: 6px;
+  --reader-pdf-surround: #f3f4f6;
+
+  --ll-bg: #ffffff;
+  --ll-bg-subtle: #f8f9fa;
+  --ll-bg-hover: #f3f4f6;
+  --ll-bg-active: #e4e4e7;
+  --ll-border: #e5e7eb;
+  --ll-border-strong: #d4d4d8;
+  --ll-ink: #18181b;
+  --ll-ink-secondary: #52525b;
+  --ll-ink-muted: #71717a;
+  --ll-primary: #18181b;
+  --ll-primary-hover: #27272a;
+  --ll-primary-active: #09090b;
+  --ll-danger: #b91c1c;
+  --ll-danger-bg: #fef2f2;
+  --ll-danger-border: #fecaca;
+  --ll-status-ok: #16a34a;
+  --ll-status-warn: #d97706;
+  --ll-status-err: #dc2626;
+  --ll-status-idle: #a1a1aa;
+  --ll-diff-add-bg: #ecfdf5;
+  --ll-diff-add-gutter: #d1fae5;
+  --ll-diff-add-ink: #166534;
+  --ll-diff-del-bg: #fef2f2;
+  --ll-diff-del-gutter: #fee2e2;
+  --ll-diff-del-ink: #991b1b;
+  --ll-diff-hunk-bg: #f4f4f5;
+  --ll-diff-hunk-gutter: #e4e4e7;
+  --ll-diff-hunk-ink: #52525b;
+  --ll-radius-sm: 4px;
+  --ll-radius-md: 6px;
+}
+
+/* Workspace-scoped buttons & inputs: crisp, flat, restrained */
+.latex-workspace-page .ll-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 32px;
+  min-height: 32px;
+  padding: 0 12px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg);
+  color: var(--ll-ink);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: none;
+  transition: background-color 80ms ease, border-color 80ms ease, color 80ms ease;
+}
+.latex-workspace-page .ll-btn:hover:not(:disabled) {
+  background: var(--ll-bg-hover);
+  border-color: var(--ll-border-strong);
+}
+.latex-workspace-page .ll-btn:active:not(:disabled) {
+  background: var(--ll-bg-active);
+  border-color: var(--ll-border-strong);
+}
+.latex-workspace-page .ll-btn:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 1px;
+}
+.latex-workspace-page .ll-btn:disabled {
+  background: var(--ll-bg-subtle);
+  border-color: var(--ll-border);
+  color: #a1a1aa;
+  opacity: 1;
+  cursor: not-allowed;
+}
+.latex-workspace-page .ll-btn.primary {
+  border-color: var(--ll-primary);
+  background: var(--ll-primary);
+  color: #ffffff;
+}
+.latex-workspace-page .ll-btn.primary:hover:not(:disabled) {
+  border-color: var(--ll-primary-hover);
+  background: var(--ll-primary-hover);
+}
+.latex-workspace-page .ll-btn.primary:active:not(:disabled) {
+  border-color: var(--ll-primary-active);
+  background: var(--ll-primary-active);
+}
+.latex-workspace-page .ll-btn.primary:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 2px;
+}
+.latex-workspace-page .ll-btn.primary:disabled {
+  border-color: #e4e4e7;
+  background: #e4e4e7;
+  color: #a1a1aa;
+}
+.latex-workspace-page .ll-btn.ghost {
+  border-color: transparent;
+  background: transparent;
+  color: var(--ll-ink-secondary);
+}
+.latex-workspace-page .ll-btn.ghost:hover:not(:disabled) {
+  background: var(--ll-bg-hover);
+  border-color: transparent;
+  color: var(--ll-ink);
+}
+.latex-workspace-page .ll-btn.ghost:active:not(:disabled) {
+  background: var(--ll-bg-active);
+  color: var(--ll-ink);
+}
+.latex-workspace-page .ll-btn.ghost:disabled {
+  background: transparent;
+  border-color: transparent;
+  color: #a1a1aa;
+}
+.latex-workspace-page .ll-btn.danger {
+  color: var(--ll-ink-muted);
+}
+.latex-workspace-page .ll-btn.danger:hover:not(:disabled) {
+  background: var(--ll-danger-bg);
+  border-color: transparent;
+  color: var(--ll-danger);
+}
+.latex-workspace-page .ll-btn.danger:active:not(:disabled) {
+  background: #fee2e2;
+  color: var(--ll-danger);
+}
+.latex-workspace-page .ll-btn.sm {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  border-radius: var(--ll-radius-sm);
+  font-size: 12px;
+}
+.latex-workspace-page .ll-btn.xs {
+  height: 24px;
+  min-height: 24px;
+  padding: 0 8px;
+  border-radius: var(--ll-radius-sm);
+  font-size: 12px;
+}
+.latex-workspace-page .ll-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  stroke-width: 1.6;
+}
+
+/* === PDF Toolbar Additions === */
+.latex-workspace-page .pdf-toolbar {
+  display: flex;
+  align-items: center;
+  position: relative;
+}
+.latex-workspace-page .pdf-toolbar-left,
+.latex-workspace-page .pdf-toolbar-right {
+  display: flex;
+  align-items: center;
+}
+.latex-workspace-page .toolbar-library-link {
+  display: inline-grid;
+  place-items: center;
+  flex: 0 0 var(--note-button-size);
+  width: var(--note-button-size);
+  height: var(--note-button-size);
+  margin-right: 8px;
+  border-radius: var(--note-radius);
+}
+.latex-workspace-page .toolbar-library-link:hover { background: var(--note-hover); }
+.latex-workspace-page .toolbar-library-link:focus-visible {
+  outline: 1px solid var(--note-focus);
+  outline-offset: 2px;
+}
+.latex-workspace-page .toolbar-library-logo {
+  width: 24px;
+  height: 24px;
+  border-radius: 6px;
+  object-fit: cover;
+}
+.latex-workspace-page .pdf-toolbar-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid var(--note-line);
+  border-radius: var(--note-radius);
+  background: #fff;
+  color: var(--note-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+}
+.latex-workspace-page .pdf-toolbar-pill:hover:not(:disabled) {
+  background: var(--note-hover);
+  color: var(--note-ink);
+}
+.latex-workspace-page .pdf-toolbar-pill.active {
+  border-color: #4776a8;
+  background: #eaf1f8;
+  color: #2f5c8d;
+}
+.latex-workspace-page .pdf-toolbar-pill.compile-btn {
+  border-color: var(--note-ink);
+  background: var(--note-ink);
+  color: #fff;
+}
+.latex-workspace-page .pdf-toolbar-pill.compile-btn:hover:not(:disabled) {
+  background: #373c42;
+  color: #fff;
+}
+.latex-workspace-page .pdf-toolbar-pill svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.latex-workspace-page .compile-btn.is-compiling svg {
+  animation: sync-spin 0.9s linear infinite;
+}
+
+.latex-workspace-page .preview-mode-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 16px;
+  border-bottom: 1px solid #e7e2d3;
+  background: #fbf8ef;
+  color: #7c5c26;
+  font-size: 12px;
+}
+.latex-workspace-page .preview-mode-banner button {
+  padding: 2px 8px;
+  border: 1px solid #decba6;
+  border-radius: 5px;
+  background: #fff;
+  color: #6b4e1e;
+  font-size: 11.5px;
+  cursor: pointer;
+}
+
+/* === PDF Canvas + Annotation Layer === */
+.latex-workspace-page .paper-frame {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  position: relative;
+}
+.latex-workspace-page .pdf-reader-body {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  position: relative;
+}
+.latex-workspace-page #pdfViewer,
+.latex-workspace-page .pdf-viewer {
+  flex: 1 1 auto;
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  background: var(--reader-pdf-surround);
+}
+.latex-workspace-page #pdfViewer[hidden] {
+  display: none;
+}
+.latex-workspace-page .pdf-pages {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: max-content;
+  min-width: 100%;
+}
+.latex-workspace-page .pdf-page {
+  position: relative;
+  flex: 0 0 auto;
+  overflow: hidden;
+  user-select: text;
+}
+.latex-workspace-page .pdf-page canvas {
+  display: block;
+}
+.latex-workspace-page .pdf-text-layer {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  line-height: 1;
+  opacity: 0.95;
+  pointer-events: auto;
+}
+.latex-workspace-page .pdf-text-layer span {
+  position: absolute;
+  color: transparent;
+  white-space: pre;
+  transform-origin: 0% 0%;
+}
+.latex-workspace-page .pdf-box-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 6;
+  pointer-events: none;
+}
+.latex-workspace-page .pdf-ann-box {
+  position: absolute;
+  border: 1.5px solid rgba(71, 118, 168, 0.8);
+  background: rgba(71, 118, 168, 0.12);
+  border-radius: 3px;
+  pointer-events: auto;
+  cursor: pointer;
+  transition: background-color 120ms ease, box-shadow 120ms ease, border-color 120ms ease;
+}
+.latex-workspace-page .pdf-ann-box[data-color="amber"] {
+  border-color: rgba(180, 115, 32, 0.85);
+  background: rgba(245, 178, 72, 0.16);
+}
+.latex-workspace-page .pdf-ann-box[data-color="green"] {
+  border-color: rgba(47, 148, 102, 0.8);
+  background: rgba(86, 186, 138, 0.14);
+}
+.latex-workspace-page .pdf-ann-box[data-color="rose"] {
+  border-color: rgba(185, 78, 72, 0.82);
+  background: rgba(226, 110, 104, 0.14);
+}
+.latex-workspace-page .pdf-ann-box.is-applied {
+  border-style: dashed;
+  opacity: 0.55;
+}
+.latex-workspace-page .pdf-ann-box:hover,
+.latex-workspace-page .pdf-ann-box.is-active {
+  box-shadow: 0 0 0 2px rgba(71, 118, 168, 0.28);
+  background: rgba(71, 118, 168, 0.2);
+  z-index: 10;
+}
+.latex-workspace-page .pdf-box-layer .pdf-ann-box.has-text-highlights,
+.latex-workspace-page .pdf-box-layer .pdf-ann-box.has-text-highlights:hover,
+.latex-workspace-page .pdf-box-layer .pdf-ann-box.has-text-highlights.is-active {
+  border-color: transparent;
+  background: transparent;
+  box-shadow: none;
+  pointer-events: none;
+}
+.latex-workspace-page .pdf-ann-highlight {
+  position: absolute;
+  border-radius: 2px;
+  background: rgba(111, 178, 214, 0.32);
+  cursor: pointer;
+  mix-blend-mode: multiply;
+  pointer-events: auto;
+  transition: background-color 120ms ease, box-shadow 120ms ease;
+}
+.latex-workspace-page .pdf-ann-box[data-color="yellow"] .pdf-ann-highlight { background: rgba(255, 221, 64, 0.42); }
+.latex-workspace-page .pdf-ann-box[data-color="green"] .pdf-ann-highlight { background: rgba(120, 196, 162, 0.36); }
+.latex-workspace-page .pdf-ann-box[data-color="blue"] .pdf-ann-highlight { background: rgba(111, 178, 214, 0.34); }
+.latex-workspace-page .pdf-ann-box[data-color="pink"] .pdf-ann-highlight { background: rgba(239, 147, 171, 0.34); }
+.latex-workspace-page .pdf-ann-box[data-color="orange"] .pdf-ann-highlight { background: rgba(255, 170, 76, 0.38); }
+.latex-workspace-page .pdf-ann-box[data-color="purple"] .pdf-ann-highlight { background: rgba(174, 139, 219, 0.34); }
+.latex-workspace-page .pdf-ann-box[data-color="red"] .pdf-ann-highlight { background: rgba(239, 107, 107, 0.34); }
+.latex-workspace-page .pdf-ann-box.has-text-highlights:hover .pdf-ann-highlight,
+.latex-workspace-page .pdf-ann-box.has-text-highlights.is-active .pdf-ann-highlight {
+  box-shadow: 0 0 0 1.5px rgba(43, 75, 108, 0.58);
+}
+.latex-workspace-page .pdf-ann-box.is-draft .pdf-ann-highlight {
+  box-shadow: 0 0 0 1px rgba(116, 94, 0, 0.34);
+  cursor: default;
+  pointer-events: none;
+}
+.latex-workspace-page .pdf-ann-box.has-text-highlights .pdf-ann-badge {
+  pointer-events: auto;
+}
+.latex-workspace-page .pdf-ann-badge {
+  position: absolute;
+  top: -11px;
+  left: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 4px;
+  background: #4776a8;
+  color: #fff;
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.16);
+}
+.latex-workspace-page .pdf-ann-box[data-color="amber"] .pdf-ann-badge { background: #a86c1e; }
+.latex-workspace-page .pdf-ann-box[data-color="green"] .pdf-ann-badge { background: #2c8259; }
+.latex-workspace-page .pdf-ann-box[data-color="rose"] .pdf-ann-badge { background: #ad4540; }
+.latex-workspace-page .pdf-ann-box.is-applied .pdf-ann-badge { background: #6b7280; }
+
+/* Openmoonlight annotation editor adapted for LaTeX box annotations. */
+.latex-workspace-page .ll-annotation-editor {
+  z-index: 140;
+  grid-template-columns: minmax(0, 1fr);
+  width: min(390px, calc(100% - 24px));
+  height: min(410px, calc(100% - 24px));
+}
+.latex-workspace-page .ll-annotation-editor .annotation-content {
+  min-height: 0;
+}
+.latex-workspace-page .ll-annotation-context {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--line);
+  background: #fbfcfb;
+}
+.latex-workspace-page .ll-annotation-context-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 6px;
+  color: var(--muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+.latex-workspace-page #popoverSourceBadge {
+  overflow: hidden;
+  max-width: 245px;
+  color: var(--accent-strong);
+  font-family: var(--note-mono);
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.latex-workspace-page .ll-annotation-source-preview {
+  overflow: hidden;
+  display: block;
+  color: #26312b;
+  font-size: 12px;
+  font-style: italic;
+  line-height: 1.55;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.latex-workspace-page .ll-annotation-detail {
+  grid-template-rows: minmax(0, 1fr);
+  min-height: 0;
+}
+.latex-workspace-page .ll-annotation-editor .annotation-detail-input {
+  min-height: 0;
+  resize: none;
+}
+.latex-workspace-page .ll-annotation-editor .annotation-footer-actions .annotation-discuss-button {
+  margin-left: 0;
+}
+.latex-workspace-page .ll-annotation-save-button {
+  border-color: var(--accent-strong);
+  background: var(--accent-strong);
+  color: #fff;
+}
+.latex-workspace-page .ll-annotation-save-button:hover:not(:disabled),
+.latex-workspace-page .ll-annotation-save-button:focus-visible {
+  border-color: #123f50;
+  background: #123f50;
+  color: #fff;
+}
+.latex-workspace-page .ll-annotation-editor .color-swatch {
+  flex: 0 0 auto;
+}
+
+/* Openmoonlight's seven annotation colors, plus legacy colors for existing data. */
+.latex-workspace-page .pdf-ann-box[data-color="yellow"] { border-color: #c8a900; background: rgba(255, 221, 64, 0.24); }
+.latex-workspace-page .pdf-ann-box[data-color="green"] { border-color: #4f9e7b; background: rgba(120, 196, 162, 0.22); }
+.latex-workspace-page .pdf-ann-box[data-color="blue"] { border-color: #4f91b7; background: rgba(111, 178, 214, 0.22); }
+.latex-workspace-page .pdf-ann-box[data-color="pink"] { border-color: #c96782; background: rgba(239, 147, 171, 0.22); }
+.latex-workspace-page .pdf-ann-box[data-color="orange"] { border-color: #d68127; background: rgba(255, 170, 76, 0.23); }
+.latex-workspace-page .pdf-ann-box[data-color="purple"] { border-color: #825db3; background: rgba(174, 139, 219, 0.22); }
+.latex-workspace-page .pdf-ann-box[data-color="red"] { border-color: #c84848; background: rgba(239, 107, 107, 0.22); }
+.latex-workspace-page .pdf-ann-box[data-color="yellow"] .pdf-ann-badge { background: #b99d00; }
+.latex-workspace-page .pdf-ann-box[data-color="green"] .pdf-ann-badge { background: #438a6a; }
+.latex-workspace-page .pdf-ann-box[data-color="blue"] .pdf-ann-badge { background: #477fa0; }
+.latex-workspace-page .pdf-ann-box[data-color="pink"] .pdf-ann-badge { background: #bc5c76; }
+.latex-workspace-page .pdf-ann-box[data-color="orange"] .pdf-ann-badge { background: #bd6d18; }
+.latex-workspace-page .pdf-ann-box[data-color="purple"] .pdf-ann-badge { background: #7851a7; }
+.latex-workspace-page .pdf-ann-box[data-color="red"] .pdf-ann-badge { background: #bd3e3e; }
+
+/* === Right Pane & Vertical Icon Tabs (IDE Sidebar Style) === */
+.latex-workspace-page .summary-pane {
+  display: flex;
+  flex-direction: column;
+  border-left: 0;
+  background: var(--ll-bg);
+}
+.latex-workspace-page .summary-titlebar {
+  display: flex;
+  align-items: center;
+  height: 48px;
+  min-height: 48px;
+  padding: 0 16px;
+  gap: 8px;
+  border-bottom: 1px solid var(--ll-border);
+  background: var(--ll-bg);
+}
+.latex-workspace-page .summary-titlebar-icon {
+  flex: 0 0 15px;
+  width: 15px;
+  height: 15px;
+  color: var(--ll-ink-muted);
+  stroke-width: 1.6;
+}
+.latex-workspace-page .summary-titlebar .paper-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  overflow: hidden;
+  color: var(--ll-ink);
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+  letter-spacing: -0.01em;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.latex-workspace-page .ll-status-badge {
+  flex: 0 0 auto;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  white-space: nowrap;
+}
+.latex-workspace-page .ll-status-dot {
+  flex: 0 0 6px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ll-status-idle);
+}
+.latex-workspace-page .ll-status-badge.is-ok .ll-status-dot { background: var(--ll-status-ok); }
+.latex-workspace-page .ll-status-badge.is-warn .ll-status-dot { background: var(--ll-status-warn); }
+.latex-workspace-page .ll-status-badge.is-err .ll-status-dot { background: var(--ll-status-err); }
+.latex-workspace-page .ll-status-badge.is-compiling .ll-status-dot { background: var(--ll-primary); }
+.latex-workspace-page .ll-status-text {
+  font-size: 12px;
+  color: var(--ll-ink-secondary);
+}
+
+.latex-workspace-page .summary-content-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  position: relative;
+  background: var(--ll-bg);
+}
+.latex-workspace-page .reader-side-rail {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  padding: 4px 0;
+  gap: 4px;
+  border-left: 1px solid var(--ll-border);
+  background: var(--ll-bg-subtle);
+}
+.latex-workspace-page .reader-tab {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  width: 100%;
+  min-width: 44px;
+  height: 36px;
+  min-height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ll-ink-muted);
+  cursor: pointer;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+.latex-workspace-page .reader-tab:hover:not(:disabled) {
+  background: var(--ll-bg-hover);
+  color: var(--ll-ink);
+}
+.latex-workspace-page .reader-tab:active:not(:disabled) {
+  background: var(--ll-bg-active);
+  color: var(--ll-ink);
+}
+.latex-workspace-page .reader-tab.active {
+  background: transparent;
+  color: var(--ll-ink);
+}
+.latex-workspace-page .reader-tab.active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 6px;
+  bottom: 6px;
+  width: 2px;
+  border-radius: 0 2px 2px 0;
+  background: var(--ll-primary);
+}
+.latex-workspace-page .reader-tab.active:hover:not(:disabled) {
+  background: var(--ll-bg-hover);
+}
+.latex-workspace-page .reader-tab:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: -3px;
+}
+.latex-workspace-page .reader-tab svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.latex-workspace-page .reader-tab-badge {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 14px;
+  height: 14px;
+  padding: 0 4px;
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-primary);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  line-height: 14px;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.latex-workspace-page .reader-tab-panel {
+  display: none;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+  overflow: hidden;
+}
+.latex-workspace-page .reader-tab-panel.active {
+  display: flex;
+}
+
+/* === Underline Filter Navigation (Annotations Panel) === */
+.ll-panel-toolbar {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--ll-border);
+  background: var(--ll-bg);
+}
+.ll-batch-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0 6px;
+}
+.ll-batch-actions[hidden] {
+  display: none;
+}
+.ll-batch-actions button {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  min-height: 24px;
+  padding: 0 3px;
+  border: 0;
+  border-radius: var(--ll-radius-sm);
+  background: transparent;
+  color: var(--ll-ink-secondary);
+  font: inherit;
+  font-size: 11px;
+  white-space: nowrap;
+  cursor: pointer;
+}
+.ll-batch-actions svg {
+  width: 13px;
+  height: 13px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-batch-actions button[aria-disabled="true"] {
+  color: var(--ll-ink-muted);
+  opacity: 0.65;
+  cursor: default;
+}
+.ll-batch-actions button:not([aria-disabled="true"]):hover {
+  background: var(--ll-bg-hover);
+  color: var(--ll-ink);
+}
+.ll-filter-tabs {
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+}
+.ll-filter-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 40px;
+  padding: 0;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  transition: color 80ms ease, border-color 80ms ease;
+}
+.ll-filter-tab:hover:not(:disabled) {
+  color: var(--ll-ink);
+}
+.ll-filter-tab:active:not(:disabled) {
+  color: var(--ll-primary-active);
+}
+.ll-filter-tab.active {
+  color: var(--ll-ink);
+  border-bottom-color: var(--ll-primary);
+}
+.latex-workspace-page .ll-filter-tab:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: -4px;
+  border-radius: var(--ll-radius-sm);
+}
+.ll-tab-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 16px;
+  height: 16px;
+  padding: 0 4px;
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg-hover);
+  color: var(--ll-ink-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+.ll-filter-tab.active .ll-tab-count {
+  background: var(--ll-bg-active);
+  color: var(--ll-ink);
+}
+
+/* === Scrollable Annotations Flat List (IDE Problems / Code Review Style) === */
+.ll-ann-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--ll-bg);
+}
+.ll-ann-scroll > #diffPreviewHost:not([hidden]) {
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ll-border);
+  background: var(--ll-bg-subtle);
+}
+.ll-ann-list {
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  flex: 1 0 auto;
+}
+.ll-ann-scroll.has-thinking .ll-ann-list {
+  flex: 0 0 auto;
+}
+.ll-ann-scroll.has-thinking .ll-empty-state {
+  flex: 0 0 auto;
+  padding: 20px 16px 12px;
+}
+.ll-ann-card {
+  position: relative;
+  padding: 8px 16px;
+  border: 0;
+  border-bottom: 1px solid var(--ll-border);
+  border-radius: 0;
+  background: var(--ll-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  box-shadow: none;
+  transition: background-color 80ms ease;
+}
+.ll-ann-card:hover {
+  background: var(--ll-bg-subtle);
+}
+.ll-ann-card.is-jumpable {
+  cursor: pointer;
+}
+.ll-ann-card-head-right {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ll-ann-comment.is-readonly {
+  cursor: pointer;
+}
+.ll-ann-card.is-active {
+  background: var(--ll-bg-subtle);
+}
+.ll-ann-card.is-active::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ll-primary);
+}
+.ll-ann-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 16px;
+}
+.ll-ann-card-meta {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ll-ink-muted);
+  font-size: 12px;
+  line-height: 1.3;
+}
+.ll-ann-num {
+  flex: 0 0 auto;
+  color: var(--ll-ink-muted);
+  font-family: var(--note-mono);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.ll-ann-meta-sep {
+  flex: 0 0 auto;
+  color: #d4d4d8;
+  user-select: none;
+}
+.ll-ann-page {
+  flex: 0 0 auto;
+  color: var(--ll-ink-muted);
+  font-size: 12px;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.ll-source-link {
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ll-radius-sm);
+  background: transparent;
+  color: var(--ll-ink-secondary);
+  font-family: var(--note-mono);
+  font-size: 12px;
+  line-height: 1.3;
+  text-align: left;
+  cursor: pointer;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  transition: color 80ms ease;
+}
+.ll-source-link:hover {
+  color: var(--ll-ink);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.ll-source-link:active {
+  color: var(--ll-primary-active);
+}
+.latex-workspace-page .ll-source-link:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 1px;
+}
+.ll-ann-status {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1.3;
+  color: var(--ll-ink-muted);
+  white-space: nowrap;
+}
+.ll-ann-status svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-ann-status.is-applied {
+  color: var(--ll-ink-secondary);
+}
+.ll-ann-status.is-applied svg {
+  color: var(--ll-status-ok);
+  stroke-width: 2;
+}
+.ll-ann-excerpt {
+  margin: 0;
+  padding: 0 0 0 8px;
+  border-left: 2px solid var(--ll-border-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--ll-ink-muted);
+  font-size: 12px;
+  line-height: 1.35;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  white-space: normal;
+  word-break: break-word;
+}
+.ll-ann-thumb {
+  max-width: 100%;
+  max-height: 64px;
+  object-fit: contain;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg);
+}
+.ll-ann-comment {
+  display: block;
+  width: 100%;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: var(--ll-radius-sm);
+  background: transparent;
+  color: var(--ll-ink);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  text-align: left;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  cursor: pointer;
+  transition: color 80ms ease;
+}
+.ll-ann-comment:hover {
+  color: var(--ll-primary-active);
+}
+.ll-ann-comment:active {
+  color: var(--ll-ink-secondary);
+}
+.latex-workspace-page .ll-ann-comment:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 2px;
+}
+
+/* Collapsible Revision Record */
+.ll-ann-record {
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg-subtle);
+  overflow: hidden;
+}
+.ll-ann-record-summary {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  padding: 0 8px;
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+.ll-ann-record-summary::-webkit-details-marker {
+  display: none;
+}
+.ll-ann-record-summary:hover {
+  background: var(--ll-bg-hover);
+  color: var(--ll-ink);
+}
+.latex-workspace-page .ll-ann-record-summary:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: -2px;
+  border-radius: var(--ll-radius-sm);
+}
+.ll-ann-record-chevron {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--ll-ink-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-ann-record[open] > .ll-ann-record-summary .ll-ann-record-chevron {
+  transform: rotate(90deg);
+}
+.ll-ann-record-body {
+  padding: 4px 8px 8px;
+  border-top: 1px solid var(--ll-border);
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+/* Flat Row Action Bar & Overflow Menu */
+.ll-ann-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 22px;
+  margin-left: -4px;
+}
+.ll-ann-action-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0 4px;
+  border: 0;
+  border-radius: var(--ll-radius-sm);
+  background: transparent;
+  color: var(--ll-ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 1;
+  cursor: pointer;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+.ll-ann-action-btn svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-ann-action-btn:hover:not(:disabled) {
+  background: var(--ll-bg-hover);
+  color: var(--ll-ink);
+}
+.ll-ann-action-btn:active:not(:disabled) {
+  background: var(--ll-bg-active);
+  color: var(--ll-ink);
+}
+.latex-workspace-page .ll-ann-action-btn:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 1px;
+}
+.ll-ann-action-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.ll-ann-more {
+  position: relative;
+  margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+}
+.ll-ann-more-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 22px;
+  min-width: 22px;
+  height: 22px;
+  min-height: 22px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ll-radius-sm);
+  background: transparent;
+  color: var(--ll-ink-muted);
+  cursor: pointer;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+.ll-ann-more-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-ann-more-btn:hover:not(:disabled),
+.ll-ann-more-btn[aria-expanded="true"] {
+  background: var(--ll-bg-hover);
+  color: var(--ll-ink);
+}
+.ll-ann-more-btn:active:not(:disabled) {
+  background: var(--ll-bg-active);
+}
+.latex-workspace-page .ll-ann-more-btn:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 1px;
+}
+.ll-ann-more-menu {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  z-index: 30;
+  min-width: 112px;
+  padding: 4px;
+  border: 1px solid var(--ll-border-strong);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg);
+  box-shadow: none;
+}
+.ll-ann-more-menu.open-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+}
+.ll-ann-menu-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  height: 28px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: var(--ll-radius-sm);
+  background: transparent;
+  color: var(--ll-ink);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  text-align: left;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+.ll-ann-menu-item svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-ann-menu-item:hover:not(:disabled) {
+  background: var(--ll-bg-hover);
+}
+.ll-ann-menu-item:active:not(:disabled) {
+  background: var(--ll-bg-active);
+}
+.ll-ann-menu-item.danger {
+  color: var(--ll-danger);
+}
+.ll-ann-menu-item.danger:hover:not(:disabled) {
+  background: var(--ll-danger-bg);
+  color: var(--ll-danger);
+}
+.ll-ann-menu-item.danger:active:not(:disabled) {
+  background: #fee2e2;
+}
+.latex-workspace-page .ll-ann-menu-item:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: -2px;
+}
+
+/* === Empty States === */
+.ll-empty-state {
+  flex: 1 0 auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 32px 16px;
+  text-align: center;
+}
+.ll-empty-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink-muted);
+}
+.ll-empty-icon svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-empty-title {
+  margin: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ll-ink);
+  line-height: 1.4;
+}
+.ll-empty-desc {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ll-ink-muted);
+  line-height: 1.5;
+}
+
+/* === Fixed Bottom Action Area (No Outer Nested Card) === */
+.ll-ai-composer {
+  flex: 0 0 auto;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--ll-border);
+  background: var(--ll-bg-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.ll-ai-composer[hidden] {
+  display: none;
+}
+.ll-composer-field,
+.ll-field-group {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.ll-field-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--ll-ink-secondary);
+  line-height: 1.4;
+}
+.ll-field-optional {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ll-ink-muted);
+}
+.ll-textarea {
+  width: 100%;
+  min-height: 60px;
+  max-height: 128px;
+  padding: 8px 12px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg);
+  color: var(--ll-ink);
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.5;
+  resize: vertical;
+  box-shadow: none;
+  transition: border-color 80ms ease;
+}
+.ll-textarea::placeholder {
+  color: var(--ll-ink-muted);
+  opacity: 1;
+}
+.ll-textarea:hover:not(:disabled) {
+  border-color: var(--ll-border-strong);
+}
+.latex-workspace-page .ll-textarea:focus,
+.latex-workspace-page .ll-textarea:focus-visible {
+  border-color: var(--ll-primary);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--ll-primary);
+}
+.ll-textarea:disabled {
+  background: var(--ll-bg-hover);
+  color: var(--ll-ink-muted);
+  cursor: not-allowed;
+}
+.ll-ai-composer-options {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.ll-checkbox-label {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--ll-ink-secondary);
+  line-height: 1.4;
+  cursor: pointer;
+  user-select: none;
+  transition: color 80ms ease;
+}
+.ll-checkbox-label:hover {
+  color: var(--ll-ink);
+}
+.ll-checkbox-label input[type="checkbox"] {
+  width: 14px;
+  height: 14px;
+  margin: 0;
+  accent-color: var(--ll-primary);
+  cursor: pointer;
+}
+.ll-checkbox-label input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 2px;
+}
+.ll-checkbox-label input[type="checkbox"]:disabled {
+  cursor: not-allowed;
+  opacity: 0.5;
+}
+.ll-ai-composer-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ll-model-select,
+.ll-select {
+  height: 32px;
+  padding: 0 8px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg);
+  color: var(--ll-ink);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: border-color 80ms ease;
+}
+.ll-model-select {
+  flex: 1 1 auto;
+  min-width: 0;
+  max-width: 200px;
+}
+.ll-select {
+  width: 100%;
+}
+.ll-model-select:hover:not(:disabled),
+.ll-select:hover:not(:disabled) {
+  border-color: var(--ll-border-strong);
+}
+.latex-workspace-page .ll-model-select:focus,
+.latex-workspace-page .ll-model-select:focus-visible,
+.latex-workspace-page .ll-select:focus,
+.latex-workspace-page .ll-select:focus-visible {
+  border-color: var(--ll-primary);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--ll-primary);
+}
+.ll-model-select:disabled,
+.ll-select:disabled {
+  background: var(--ll-bg-hover);
+  color: var(--ll-ink-muted);
+  cursor: not-allowed;
+}
+
+/* === Diff Preview Card === */
+.ll-diff-card {
+  border: 1px solid var(--ll-border-strong);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+.ll-diff-header {
+  padding: 12px;
+  background: var(--ll-bg-subtle);
+  border-bottom: 1px solid var(--ll-border);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ll-diff-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ll-diff-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ll-ink);
+}
+.ll-diff-badge {
+  display: inline-flex;
+  align-items: center;
+  height: 20px;
+  padding: 0 8px;
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg-hover);
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+.ll-diff-summary {
+  font-size: 12px;
+  color: var(--ll-ink-secondary);
+  line-height: 1.5;
+}
+.ll-diff-file-title {
+  padding: 4px 12px;
+  background: var(--ll-bg-subtle);
+  border-top: 1px solid var(--ll-border);
+  border-bottom: 1px solid var(--ll-border);
+  font-family: var(--note-mono);
+  font-size: 12px;
+  color: var(--ll-ink);
+  display: flex;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ll-diff-stat-add { color: var(--ll-diff-add-ink); }
+.ll-diff-stat-del { color: var(--ll-diff-del-ink); }
+.ll-diff-code {
+  margin: 0;
+  padding: 8px 0;
+  overflow-x: auto;
+  max-height: 240px;
+  font-family: var(--note-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  background: var(--ll-bg);
+}
+.ll-diff-line { padding: 0 12px; white-space: pre; }
+.ll-diff-line.add { background: var(--ll-diff-add-bg); color: var(--ll-diff-add-ink); }
+.ll-diff-line.del { background: var(--ll-diff-del-bg); color: var(--ll-diff-del-ink); }
+.ll-diff-line.hunk { background: var(--ll-diff-hunk-bg); color: var(--ll-diff-hunk-ink); }
+.ll-diff-actions {
+  padding: 8px 12px;
+  border-top: 1px solid var(--ll-border);
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  background: var(--ll-bg-subtle);
+}
+
+/* === Source Editor Tab === */
+.ll-source-shell {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.ll-source-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ll-border);
+  background: var(--ll-bg);
+}
+.ll-source-bar select {
+  flex: 1;
+  min-width: 0;
+  height: 28px;
+  padding: 0 8px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg);
+  color: var(--ll-ink);
+  font-family: var(--note-mono);
+  font-size: 12px;
+}
+.ll-source-bar select:hover:not(:disabled) {
+  border-color: var(--ll-border-strong);
+}
+.ll-source-bar select:focus {
+  border-color: var(--ll-primary);
+  outline: none;
+  box-shadow: 0 0 0 1px var(--ll-primary);
+}
+.ll-code-wrap {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+  background: var(--ll-bg);
+}
+.ll-code-gutter {
+  flex: 0 0 48px;
+  padding: 12px 8px;
+  border-right: 1px solid var(--ll-border);
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink-muted);
+  font-family: var(--note-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  text-align: right;
+  user-select: none;
+  overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.ll-code-gutter .gutter-line {
+  display: block;
+  min-height: 19.2px;
+  box-sizing: border-box;
+}
+.ll-code-gutter .gutter-line.hl,
+.ll-code-gutter .hl {
+  display: block;
+  background: var(--ll-bg-active);
+  color: var(--ll-ink);
+  font-weight: 600;
+  margin: 0 -8px;
+  padding: 0 8px;
+}
+.ll-code-editor {
+  flex: 1;
+  min-width: 0;
+  border: 0;
+  outline: none;
+  padding: 12px 16px;
+  resize: none;
+  background: var(--ll-bg);
+  color: var(--ll-ink);
+  font-family: var(--note-mono);
+  font-size: 12px;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  overflow-x: hidden;
+  overflow-y: auto;
+  tab-size: 2;
+}
+.ll-code-editor.no-wrap {
+  white-space: pre;
+  overflow-wrap: normal;
+  word-break: normal;
+  overflow-x: auto;
+}
+
+/* === Compile Tab === */
+.ll-compile-scroll {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--ll-bg);
+}
+.ll-compile-section {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ll-compile-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.ll-compile-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-top: 4px;
+}
+.ll-compile-errors-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ll-section-title {
+  margin: 0;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ll-ink);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ll-meta-text {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--ll-ink-muted);
+  font-variant-numeric: tabular-nums;
+}
+.ll-log-pre {
+  margin: 0;
+  padding: 12px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink-secondary);
+  font-family: var(--note-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+  max-height: 360px;
+  overflow-y: auto;
+}
+.ll-error-item {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 12px;
+  border: 1px solid var(--ll-danger-border);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-danger-bg);
+  color: var(--ll-danger);
+  font-size: 12px;
+  cursor: pointer;
+  text-align: left;
+}
+.ll-error-item.warn {
+  border-color: #fde68a;
+  background: #fffbeb;
+  color: #92400e;
+  cursor: default;
+}
+/* === Revision History Tab (GitHub Commit History / VS Code Timeline Style) === */
+.ll-history-scroll {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0;
+  background: var(--ll-bg);
+}
+.ll-history-date-group {
+  display: flex;
+  flex-direction: column;
+}
+.ll-history-date-header {
+  position: sticky;
+  top: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  height: 28px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--ll-border);
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1;
+}
+.ll-history-date-count {
+  color: var(--ll-ink-muted);
+  font-weight: 400;
+  font-variant-numeric: tabular-nums;
+}
+.ll-history-item {
+  position: relative;
+  padding: 12px 16px;
+  border-bottom: 1px solid var(--ll-border);
+  background: var(--ll-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  transition: background-color 80ms ease;
+}
+.ll-history-item:hover {
+  background: #fcfcfd;
+}
+.ll-history-item.is-current::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: var(--ll-status-ok);
+}
+.ll-history-item.is-rolled-back .ll-history-title {
+  color: var(--ll-ink-secondary);
+}
+.ll-history-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ll-history-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  color: var(--ll-ink);
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.ll-history-time {
+  flex: 0 0 auto;
+  color: var(--ll-ink-muted);
+  font-family: var(--note-mono);
+  font-size: 12px;
+  line-height: 1.45;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ll-history-meta-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px;
+  color: var(--ll-ink-muted);
+  font-size: 12px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
+}
+.ll-history-state {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  white-space: nowrap;
+}
+.ll-history-state.is-current {
+  color: var(--ll-ink);
+  font-weight: 500;
+}
+.ll-history-state-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ll-status-ok);
+  flex: 0 0 6px;
+}
+.ll-history-state.is-latest {
+  color: var(--ll-ink-secondary);
+}
+.ll-history-state.is-rolled-back {
+  color: var(--ll-ink-muted);
+}
+.ll-history-state svg {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-history-stat-add {
+  color: var(--ll-diff-add-ink);
+  font-family: var(--note-mono);
+}
+.ll-history-stat-del {
+  color: var(--ll-diff-del-ink);
+  font-family: var(--note-mono);
+}
+.ll-history-summary-block {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ll-history-summary {
+  margin: 0;
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ll-history-summary.is-clamped {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+}
+.ll-history-extra-details {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ll-history-extra-label {
+  color: var(--ll-ink);
+  font-weight: 500;
+}
+.ll-history-extra-list {
+  margin: 0;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ll-history-expand-btn {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ll-radius-sm);
+  background: transparent;
+  color: var(--ll-ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  cursor: pointer;
+  transition: color 80ms ease;
+}
+.ll-history-expand-btn:hover {
+  color: var(--ll-ink);
+}
+.latex-workspace-page .ll-history-expand-btn:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 2px;
+}
+
+/* === GitHub Unified Diff (Shared by History, Preview, and Main Diff Viewer) === */
+.ll-history-files {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ll-diff-preview-files {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+}
+.ll-diff-file {
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg);
+  overflow: hidden;
+}
+.ll-diff-file-summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 28px;
+  padding: 0 8px;
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink);
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color 80ms ease;
+}
+.ll-diff-file-summary::-webkit-details-marker {
+  display: none;
+}
+.ll-diff-file-summary:hover {
+  background: var(--ll-bg-hover);
+}
+.latex-workspace-page .ll-diff-file-summary:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: -2px;
+}
+.ll-diff-file-left {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 0;
+}
+.ll-diff-file-chevron,
+.ll-diff-file-icon {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--ll-ink-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-diff-file[open] > .ll-diff-file-summary .ll-diff-file-chevron {
+  transform: rotate(90deg);
+}
+.ll-diff-file[open] > .ll-diff-file-summary {
+  border-bottom: 1px solid var(--ll-border);
+}
+.ll-diff-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--note-mono);
+  font-size: 12px;
+  color: var(--ll-ink);
+}
+.ll-diff-file-right {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: var(--note-mono);
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.ll-diff-file-open-btn {
+  display: inline-grid;
+  place-items: center;
+  width: 20px;
+  min-width: 20px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: var(--ll-radius-sm);
+  background: transparent;
+  color: var(--ll-ink-muted);
+  cursor: pointer;
+  transition: background-color 80ms ease, color 80ms ease;
+}
+.ll-diff-file-open-btn svg {
+  width: 14px;
+  height: 14px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-diff-file-open-btn:hover {
+  background: var(--ll-bg-active);
+  color: var(--ll-ink);
+}
+.latex-workspace-page .ll-diff-file-open-btn:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 1px;
+}
+
+.ll-udiff-wrap {
+  width: 100%;
+  overflow-x: auto;
+  overflow-y: visible;
+  background: var(--ll-bg);
+}
+.ll-udiff-table {
+  width: 100%;
+  min-width: max-content;
+  border-collapse: collapse;
+  border-spacing: 0;
+  font-family: var(--note-mono);
+  font-size: 12px;
+  line-height: 1.55;
+  color: var(--ll-ink);
+}
+.ll-udiff-table td {
+  padding: 0;
+  vertical-align: top;
+}
+.ll-udiff-num {
+  width: 36px;
+  min-width: 36px;
+  padding: 0 8px !important;
+  text-align: right;
+  color: var(--ll-ink-muted);
+  background: var(--ll-bg);
+  border-right: 1px solid var(--ll-border);
+  user-select: none;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ll-udiff-sign {
+  width: 16px;
+  min-width: 16px;
+  padding: 0 4px !important;
+  text-align: center;
+  user-select: none;
+  color: var(--ll-ink-muted);
+  white-space: pre;
+}
+.ll-udiff-code {
+  padding: 0 12px 0 4px !important;
+  white-space: pre;
+  color: var(--ll-ink);
+}
+.ll-udiff-row.is-add {
+  background: var(--ll-diff-add-bg);
+}
+.ll-udiff-row.is-add .ll-udiff-num {
+  background: var(--ll-diff-add-gutter);
+  color: var(--ll-diff-add-ink);
+}
+.ll-udiff-row.is-add .ll-udiff-sign {
+  color: var(--ll-diff-add-ink);
+  font-weight: 600;
+}
+.ll-udiff-row.is-del {
+  background: var(--ll-diff-del-bg);
+}
+.ll-udiff-row.is-del .ll-udiff-num {
+  background: var(--ll-diff-del-gutter);
+  color: var(--ll-diff-del-ink);
+}
+.ll-udiff-row.is-del .ll-udiff-sign {
+  color: var(--ll-diff-del-ink);
+  font-weight: 600;
+}
+.ll-udiff-row.is-hunk {
+  background: var(--ll-diff-hunk-bg);
+}
+.ll-udiff-row.is-hunk .ll-udiff-num {
+  background: var(--ll-diff-hunk-gutter);
+  color: var(--ll-diff-hunk-ink);
+}
+.ll-udiff-row.is-hunk .ll-udiff-code {
+  padding: 4px 12px !important;
+  color: var(--ll-diff-hunk-ink);
+}
+.ll-udiff-row.is-meta {
+  background: var(--ll-bg-subtle);
+}
+.ll-udiff-row.is-meta .ll-udiff-code {
+  color: var(--ll-ink-muted);
+}
+.ll-udiff-empty {
+  padding: 12px;
+  color: var(--ll-ink-muted);
+  font-size: 12px;
+  text-align: center;
+}
+
+.ll-history-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 24px;
+  margin-left: -4px;
+}
+
+/* === Main-pane Full Diff Viewer (IDE Editor Stage Overlay) === */
+.ll-main-diff {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  background: var(--ll-bg);
+}
+.ll-main-diff-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-height: 48px;
+  padding: 8px 16px;
+  border-bottom: 1px solid var(--ll-border);
+  background: var(--ll-bg);
+}
+.ll-main-diff-heading {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.ll-main-diff-icon {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  color: var(--ll-ink-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.ll-main-diff-titles {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  min-width: 0;
+  overflow: hidden;
+}
+.ll-main-diff-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ll-ink);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ll-main-diff-meta {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--ll-ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ll-main-diff-actions {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.ll-main-diff-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: stretch;
+  gap: 16px;
+  padding: 0 16px;
+  border-bottom: 1px solid var(--ll-border);
+  background: var(--ll-bg-subtle);
+  overflow-x: auto;
+}
+.ll-main-diff-tab {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  height: 36px;
+  padding: 0;
+  margin-bottom: -1px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--ll-ink-secondary);
+  font-family: var(--note-mono);
+  font-size: 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color 80ms ease, border-color 80ms ease;
+}
+.ll-main-diff-tab:hover {
+  color: var(--ll-ink);
+}
+.ll-main-diff-tab.active {
+  color: var(--ll-ink);
+  border-bottom-color: var(--ll-primary);
+}
+.latex-workspace-page .ll-main-diff-tab:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: -4px;
+  border-radius: var(--ll-radius-sm);
+}
+.ll-main-diff-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  background: var(--ll-bg-subtle);
+}
+.ll-main-diff-summary {
+  padding: 12px 16px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg);
+  color: var(--ll-ink-secondary);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.ll-main-diff-card {
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg);
+  overflow: hidden;
+}
+.ll-main-diff-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 0 12px;
+  border-bottom: 1px solid var(--ll-border);
+  background: var(--ll-bg-subtle);
+  font-family: var(--note-mono);
+  font-size: 12px;
+  color: var(--ll-ink);
+}
+
+.ll-empty-hint {
+  padding: 32px 16px;
+  text-align: center;
+  color: var(--ll-ink-muted);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.ll-empty-hint strong {
+  display: block;
+  margin-bottom: 4px;
+  color: var(--ll-ink);
+  font-size: 13px;
+  font-weight: 500;
+}
+
+/* Settings Modal Engine Status Pills */
+.ll-engine-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 8px;
+}
+.ll-import-pl-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 10px 14px;
+  border: 1px solid #d5e2ee;
+  border-radius: 7px;
+  background: #f4f8fc;
+  font-size: 12px;
+  color: #2f547a;
+}
+
+/* === Task Execution Record (Under Pending Items) === */
+@keyframes ll-execution-spin {
+  to { transform: rotate(360deg); }
+}
+.ll-thinking-host {
+  flex: 0 0 auto;
+  padding: 12px 16px 16px;
+  border-top: 1px solid var(--ll-border);
+  background: var(--ll-bg-subtle);
+}
+.ll-thinking-host[hidden] {
+  display: none;
+}
+.ll-thinking-card {
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-md);
+  background: var(--ll-bg);
+  overflow: hidden;
+}
+.ll-thinking-card.is-running {
+  border-color: var(--ll-border-strong);
+}
+.ll-thinking-card.is-error {
+  border-color: var(--ll-danger-border);
+}
+.ll-thinking-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink);
+  font-size: 12px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+  transition: background-color 80ms ease;
+}
+.ll-thinking-header::-webkit-details-marker {
+  display: none;
+}
+.ll-thinking-header:hover {
+  background: var(--ll-bg-hover);
+}
+.ll-thinking-card[open] > .ll-thinking-header {
+  border-bottom: 1px solid var(--ll-border);
+}
+.ll-thinking-header-left {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.ll-thinking-chevron {
+  width: 14px;
+  height: 14px;
+  flex: 0 0 14px;
+  color: var(--ll-ink-muted);
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.7;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  transition: transform 100ms ease;
+}
+.ll-thinking-card[open] > .ll-thinking-header .ll-thinking-chevron {
+  transform: rotate(90deg);
+}
+.ll-thinking-dot {
+  flex: 0 0 7px;
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ll-status-idle);
+}
+.ll-thinking-card.is-running .ll-thinking-dot {
+  background: var(--ll-primary);
+}
+.ll-thinking-card.is-done .ll-thinking-dot {
+  background: var(--ll-status-ok);
+}
+.ll-thinking-card.is-error .ll-thinking-dot {
+  background: var(--ll-status-err);
+}
+.ll-thinking-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ll-ink);
+  white-space: nowrap;
+}
+.ll-thinking-header-right {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ll-thinking-budget {
+  font-family: var(--note-mono);
+  font-size: 11px;
+  color: var(--ll-ink-muted);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ll-thinking-ctrl-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 22px;
+  padding: 0 7px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg);
+  color: var(--ll-ink-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 80ms ease, color 80ms ease, border-color 80ms ease;
+}
+.ll-thinking-ctrl-btn:hover {
+  background: var(--ll-bg-hover);
+  border-color: var(--ll-border-strong);
+  color: var(--ll-ink);
+}
+.ll-thinking-ctrl-btn.danger:hover {
+  background: var(--ll-danger-bg);
+  border-color: var(--ll-danger-border);
+  color: var(--ll-danger);
+}
+.ll-thinking-body {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.ll-thinking-status {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ll-ink-secondary);
+  line-height: 1.5;
+  overflow-wrap: anywhere;
+}
+.ll-thinking-card.is-error .ll-thinking-status {
+  color: var(--ll-danger);
+}
+.ll-thinking-files {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px;
+}
+.ll-thinking-files-label {
+  font-size: 11px;
+  color: var(--ll-ink-muted);
+  margin-right: 2px;
+}
+.ll-thinking-file-chip {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink-secondary);
+  font-family: var(--note-mono);
+  font-size: 11px;
+  line-height: 1.4;
+}
+.ll-thinking-steps {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  max-height: 320px;
+  overflow-y: auto;
+}
+.ll-thinking-step {
+  padding: 6px 8px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg-subtle);
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--ll-ink-secondary);
+  overflow-wrap: anywhere;
+}
+.ll-thinking-step.is-progress {
+  border-left: 2px solid var(--ll-primary);
+  background: var(--ll-bg);
+}
+.ll-thinking-step-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 2px;
+}
+.ll-thinking-step-phase {
+  color: var(--ll-ink);
+  font-weight: 600;
+  font-size: 12px;
+}
+.ll-thinking-step-round {
+  flex: 0 0 auto;
+  font-family: var(--note-mono);
+  font-size: 10.5px;
+  color: var(--ll-ink-muted);
+}
+.ll-thinking-step-text {
+  margin: 2px 0 0;
+  white-space: pre-wrap;
+}
+.ll-thinking-step-next {
+  margin: 3px 0 0;
+  font-size: 11.5px;
+  color: var(--ll-ink-muted);
+}
+.ll-thinking-step.is-reasoning {
+  background: #fafafa;
+  border-style: dashed;
+}
+.ll-thinking-reasoning-pre {
+  margin: 4px 0 0;
+  padding: 6px 8px;
+  max-height: 150px;
+  overflow-y: auto;
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg);
+  border: 1px solid var(--ll-border);
+  color: var(--ll-ink-secondary);
+  font-family: var(--note-mono);
+  font-size: 11.5px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+.ll-thinking-step.is-tool {
+  padding: 4px 8px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  background: var(--ll-bg-subtle);
+}
+.ll-thinking-step.is-tool.is-err {
+  border-color: var(--ll-danger-border);
+  background: var(--ll-danger-bg);
+  color: var(--ll-danger);
+}
+.ll-thinking-tool-main {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+.ll-thinking-tool-mark {
+  flex: 0 0 auto;
+  font-family: var(--note-mono);
+  font-size: 11px;
+  font-weight: 600;
+  color: var(--ll-ink-muted);
+}
+.ll-thinking-step.is-tool.is-ok .ll-thinking-tool-mark {
+  color: var(--ll-status-ok);
+}
+.ll-thinking-step.is-tool.is-err .ll-thinking-tool-mark {
+  color: var(--ll-status-err);
+}
+.ll-thinking-tool-label {
+  color: var(--ll-ink);
+  font-weight: 500;
+  font-size: 11.5px;
+}
+.ll-thinking-tool-summary {
+  color: var(--ll-ink-muted);
+  font-family: var(--note-mono);
+  font-size: 11px;
+  text-align: right;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 52%;
+}
+.ll-thinking-step.is-edit {
+  padding: 5px 8px;
+  border-color: #d1fae5;
+  background: #f6fef9;
+}
+.ll-thinking-edit-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ll-thinking-edit-file {
+  font-family: var(--note-mono);
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--ll-ink);
+}
+.ll-thinking-edit-stats {
+  font-family: var(--note-mono);
+  font-size: 11px;
+  display: inline-flex;
+  gap: 4px;
+}
+.ll-thinking-edit-reason {
+  margin: 2px 0 0;
+  font-size: 11.5px;
+  color: var(--ll-ink-secondary);
+}
+.ll-thinking-step.is-report {
+  padding: 8px 10px;
+  border: 1px solid var(--ll-border-strong);
+  border-left: 3px solid var(--ll-status-ok);
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ll-thinking-report-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.ll-thinking-report-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--ll-ink);
+}
+.ll-thinking-report-summary {
+  margin: 0;
+  font-size: 12px;
+  color: var(--ll-ink-secondary);
+  line-height: 1.55;
+  white-space: pre-wrap;
+}
+
+/* Execution-record overrides: one flat record, one panel scrollbar. */
+.ll-thinking-host {
+  padding: 12px;
+  background: var(--ll-bg);
+}
+.ll-thinking-card {
+  border-color: var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  box-shadow: none;
+}
+.ll-thinking-card.is-running {
+  border-color: var(--ll-border);
+}
+.ll-thinking-header {
+  min-height: 38px;
+  padding: 6px 12px;
+  background: var(--ll-bg-subtle);
+}
+.ll-thinking-title {
+  font-size: 12.5px;
+  font-weight: 600;
+}
+.ll-execution-header-status {
+  padding-left: 6px;
+  border-left: 1px solid var(--ll-border-strong);
+  color: var(--ll-ink-muted);
+  font-size: 11.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.ll-execution-header-status.is-success { color: var(--ll-status-ok); }
+.ll-execution-header-status.is-error { color: var(--ll-status-err); }
+.ll-thinking-body {
+  padding: 0 12px 12px;
+  gap: 0;
+}
+.ll-thinking-status {
+  padding: 8px 0;
+  border-top: 1px solid var(--ll-border);
+  font-size: 12px;
+  line-height: 1.6;
+}
+
+.ll-execution-status-icon {
+  position: relative;
+  display: inline-block;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 14px;
+  box-sizing: border-box;
+  color: var(--ll-status-idle);
+}
+.ll-execution-status-icon.is-running {
+  width: 13px;
+  height: 13px;
+  margin: 0 0.5px;
+  border: 1.5px solid var(--ll-border-strong);
+  border-top-color: var(--ll-primary);
+  border-radius: 50%;
+  animation: ll-execution-spin 700ms linear infinite;
+}
+.ll-execution-status-icon.is-success {
+  color: var(--ll-status-ok);
+}
+.ll-execution-status-icon.is-success::before {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 3px;
+  width: 8px;
+  height: 4px;
+  border-left: 1.8px solid currentColor;
+  border-bottom: 1.8px solid currentColor;
+  transform: rotate(-45deg);
+}
+.ll-execution-status-icon.is-error {
+  color: var(--ll-status-err);
+}
+.ll-execution-status-icon.is-error::before,
+.ll-execution-status-icon.is-error::after {
+  content: "";
+  position: absolute;
+  left: 2px;
+  top: 6px;
+  width: 10px;
+  height: 1.5px;
+  border-radius: 1px;
+  background: currentColor;
+}
+.ll-execution-status-icon.is-error::before { transform: rotate(45deg); }
+.ll-execution-status-icon.is-error::after { transform: rotate(-45deg); }
+.ll-execution-status-icon.is-idle {
+  width: 11px;
+  height: 11px;
+  margin: 1.5px;
+  border: 1.5px solid var(--ll-status-idle);
+  border-radius: 50%;
+  background: var(--ll-bg);
+}
+
+.ll-change-summary {
+  display: flex;
+  flex-direction: column;
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.ll-change-summary-title {
+  margin: 0;
+  padding: 10px 0 8px;
+  color: var(--ll-ink);
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+.ll-change-group {
+  padding: 8px 0;
+  border-top: 1px solid var(--ll-border);
+}
+.ll-change-group h4 {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  margin: 0 0 5px;
+  color: var(--ll-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+  line-height: 1.5;
+}
+.ll-change-group h4 span {
+  color: var(--ll-ink-muted);
+  font-size: 11px;
+  font-weight: 400;
+}
+.ll-change-list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.ll-change-item {
+  padding: 5px 0;
+}
+.ll-change-item + .ll-change-item {
+  border-top: 1px solid var(--ll-border);
+}
+.ll-change-item-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  min-width: 0;
+}
+.ll-change-item-label {
+  color: var(--ll-ink);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+.ll-change-item-text {
+  margin: 2px 0 0;
+  color: var(--ll-ink-secondary);
+  line-height: 1.6;
+}
+.ll-change-item-detail {
+  margin-top: 2px;
+}
+.ll-change-item-detail > summary {
+  display: inline-flex;
+  color: var(--ll-ink-muted);
+  font-size: 11px;
+  cursor: pointer;
+  list-style: none;
+}
+.ll-change-item-detail > summary::-webkit-details-marker {
+  display: none;
+}
+.ll-change-item-detail > summary:hover {
+  color: var(--ll-ink);
+}
+.ll-change-item-detail > p {
+  margin: 4px 0 0;
+  padding: 8px;
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink-secondary);
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+.ll-change-ann-link,
+.ll-change-location,
+.ll-change-file {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  font-family: var(--note-mono);
+  font-size: 11.5px;
+  line-height: 1.6;
+  cursor: pointer;
+}
+.ll-change-ann-link {
+  flex: 0 0 auto;
+  color: var(--ll-ink);
+  font-weight: 600;
+}
+.ll-change-location,
+.ll-change-file {
+  color: var(--ll-ink-muted);
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.ll-change-ann-link:hover,
+.ll-change-location:hover,
+.ll-change-file:hover {
+  color: var(--ll-primary);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+.latex-workspace-page :is(.ll-change-ann-link, .ll-change-location, .ll-change-file):focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 2px;
+}
+.ll-change-raw {
+  margin-top: 5px;
+}
+.ll-change-raw > summary,
+.ll-change-diff > summary,
+.ll-execution-log > summary,
+.ll-execution-node-details > summary {
+  list-style: none;
+}
+.ll-change-raw > summary::-webkit-details-marker,
+.ll-change-diff > summary::-webkit-details-marker,
+.ll-execution-log > summary::-webkit-details-marker,
+.ll-execution-node-details > summary::-webkit-details-marker {
+  display: none;
+}
+.ll-change-raw > summary {
+  display: inline-flex;
+  color: var(--ll-ink-muted);
+  font-size: 11.5px;
+  cursor: pointer;
+}
+.ll-change-raw > summary:hover { color: var(--ll-ink); }
+.ll-change-raw > p {
+  margin: 5px 0 0;
+  padding: 8px;
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink-secondary);
+  white-space: pre-wrap;
+}
+.ll-change-impact {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+.ll-change-file {
+  align-self: flex-start;
+}
+.ll-change-diff {
+  border-top: 1px solid var(--ll-border);
+}
+.ll-change-diff:first-child { border-top: 0; }
+.ll-change-diff > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 26px;
+  color: var(--ll-ink-secondary);
+  cursor: pointer;
+}
+.ll-change-diff > summary:hover { color: var(--ll-ink); }
+.ll-change-diff-file {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-family: var(--note-mono);
+  font-size: 11.5px;
+}
+.ll-change-diff-stats {
+  flex: 0 0 auto;
+  display: inline-flex;
+  gap: 6px;
+  font-family: var(--note-mono);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.ll-change-diff-body {
+  margin: 0 0 6px;
+  border: 1px solid var(--ll-border);
+  border-radius: var(--ll-radius-sm);
+  overflow: hidden;
+}
+.ll-change-diff-body .ll-udiff-wrap,
+.ll-change-diff-body .ll-diff-code {
+  max-height: none;
+  overflow-y: visible;
+}
+.ll-change-validations {
+  display: flex;
+  flex-direction: column;
+}
+.ll-change-validation {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  padding: 3px 0;
+}
+.ll-change-validation-main {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  min-width: 0;
+}
+.ll-change-validation-result {
+  color: var(--ll-ink-muted);
+  font-size: 11.5px;
+}
+.ll-change-validation code {
+  flex: 0 0 auto;
+  color: var(--ll-ink-muted);
+  font-family: var(--note-mono);
+  font-size: 11px;
+}
+.ll-change-empty {
+  margin: 0;
+  color: var(--ll-ink-muted);
+  font-size: 11.5px;
+}
+
+.ll-execution-log {
+  border-top: 1px solid var(--ll-border);
+}
+.ll-execution-log > summary {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 34px;
+  color: var(--ll-ink);
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.ll-execution-log > summary span:last-child {
+  color: var(--ll-ink-muted);
+  font-family: var(--note-mono);
+  font-size: 11px;
+  font-weight: 400;
+}
+.ll-thinking-steps {
+  position: relative;
+  gap: 0;
+  max-height: none;
+  overflow: visible;
+  padding: 2px 0 4px;
+}
+.ll-thinking-steps::before {
+  content: "";
+  position: absolute;
+  top: 10px;
+  bottom: 12px;
+  left: 7px;
+  width: 1px;
+  background: var(--ll-border-strong);
+}
+.ll-thinking-step.ll-execution-node {
+  position: relative;
+  display: grid;
+  grid-template-columns: 16px minmax(0, 1fr);
+  gap: 8px;
+  padding: 5px 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  line-height: 1.6;
+}
+.ll-execution-node-rail {
+  position: relative;
+  z-index: 1;
+  display: inline-flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding-top: 2px;
+}
+.ll-execution-node-details {
+  min-width: 0;
+}
+.ll-execution-node-details > summary,
+.ll-execution-node-details.is-static {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.ll-execution-node-details > summary { cursor: pointer; }
+.ll-execution-node-main {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  min-width: 0;
+}
+.ll-execution-node-title {
+  color: var(--ll-ink);
+  font-size: 12px;
+  font-weight: 500;
+}
+.ll-execution-node-meta {
+  min-width: 0;
+  overflow: hidden;
+  color: var(--ll-ink-muted);
+  font-family: var(--note-mono);
+  font-size: 11px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ll-execution-node-state {
+  flex: 0 0 auto;
+  color: var(--ll-ink-muted);
+  font-size: 11px;
+  white-space: nowrap;
+}
+.ll-execution-node-state.is-success { color: var(--ll-status-ok); }
+.ll-execution-node-state.is-error { color: var(--ll-status-err); }
+.ll-execution-node-detail {
+  padding: 4px 0 1px;
+  color: var(--ll-ink-secondary);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+.ll-execution-node-detail p { margin: 0; white-space: pre-wrap; }
+.ll-execution-node-detail p + p { margin-top: 4px; }
+.ll-execution-next span {
+  margin-right: 5px;
+  color: var(--ll-ink-muted);
+}
+.ll-thinking-reasoning-pre {
+  margin: 0;
+  padding: 8px;
+  max-height: none;
+  overflow: visible;
+  border: 0;
+  border-radius: var(--ll-radius-sm);
+  background: var(--ll-bg-subtle);
+  font-size: 11.5px;
+  line-height: 1.6;
+}
+
+/* === Applied Tab: Collapsible Revision Batches === */
+.ll-ann-scroll.is-applied {
+  overflow-anchor: none;
+}
+.ll-thinking-host.is-applied-batch-host {
+  order: -1;
+  padding: 0;
+  border: 0;
+}
+.ll-send-batch {
+  background: var(--ll-bg);
+  border-bottom: 1px solid var(--ll-border);
+}
+.ll-send-batch-head {
+  display: flex;
+  align-items: flex-start;
+  gap: 6px;
+  width: 100%;
+  padding: 7px 12px;
+  border: 0;
+  border-radius: 0;
+  background: var(--ll-bg-subtle);
+  color: var(--ll-ink);
+  font: inherit;
+  line-height: 1.6;
+  text-align: left;
+  cursor: pointer;
+}
+.ll-send-batch-head:hover {
+  background: var(--ll-bg-hover);
+}
+.latex-workspace-page :is(.ll-send-batch-head, .ll-batch-actions button):focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: -2px;
+}
+.ll-send-batch-chevron {
+  display: inline-flex;
+  align-items: center;
+  height: 21px;
+  color: var(--ll-ink-muted);
+}
+.ll-send-batch-head[aria-expanded="false"] .ll-send-batch-chevron svg:last-child,
+.ll-send-batch-head[aria-expanded="true"] .ll-send-batch-chevron svg:first-child {
+  display: none;
+}
+.ll-send-batch-heading {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0 10px;
+}
+.ll-send-batch-head-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.ll-send-batch-title {
+  font-size: 13px;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ll-send-batch-status,
+.ll-send-batch-meta {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0 6px;
+  color: var(--ll-ink-muted);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.ll-send-batch-status.is-success { color: var(--ll-status-ok); }
+.ll-send-batch-status.is-error { color: var(--ll-status-err); }
+.ll-send-batch-status > span {
+  display: inline-flex;
+}
+.ll-send-batch-meta time {
+  font-family: var(--note-mono);
+}
+.ll-send-batch-preview {
+  margin: 0;
+  padding: 3px 12px 5px 32px;
+  font-size: 12px;
+  color: var(--ll-ink-secondary);
+  line-height: 1.6;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.ll-send-batch-body:not([hidden]) {
+  border-top: 1px solid var(--ll-border);
+}
+.ll-send-batch-body > .ll-change-summary {
+  padding: 8px 12px;
+}
+.ll-send-batch-global {
+  margin: 0;
+  padding: 5px 12px 8px;
+  font-size: 12px;
+  color: var(--ll-ink-muted);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.ll-send-batch-items {
+  border-top: 1px solid var(--ll-border);
+}
+.ll-send-batch-items .ll-ann-card:last-child {
+  border-bottom: 0;
+}
+.ll-send-batch-runtime {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 0 12px;
+}
+.ll-send-batch-runtime .ll-thinking-status {
+  flex: 1;
+  border: 0;
+}
+.ll-batch-log {
+  padding: 0 12px;
+}
+.ll-batch-log-title {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.ll-batch-log > summary .ll-batch-log-title > span {
+  color: inherit;
+  font: inherit;
+}
+.ll-batch-log[open] > summary .ll-ann-record-chevron {
+  transform: rotate(90deg);
+}
+.ll-send-batch-log-empty {
+  margin: 0;
+  padding: 8px 12px;
+  border-top: 1px solid var(--ll-border);
+  color: var(--ll-ink-muted);
+  font-size: 11px;
+}
+.ll-thinking-file-chip.is-link {
+  cursor: pointer;
+  transition: background-color 80ms ease, border-color 80ms ease, color 80ms ease;
+}
+.ll-thinking-file-chip.is-link:hover {
+  background: var(--ll-bg-hover);
+  border-color: var(--ll-border-strong);
+  color: var(--ll-ink);
+}

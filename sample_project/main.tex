@@ -1,0 +1,24 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{hyperref}
+
+\title{Adaptive Safety-Guided Diffusion Planning for Autonomous Aerial Navigation in Cluttered Environments}
+\author{Linzuo Zhang, Ming Chen, and Wei Li \\ Department of Control Science and Engineering}
+\date{2026}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Autonomous micro aerial vehicles operating in dense, dynamic environments require trajectory planners that balance real-time responsiveness, multimodal path exploration, and formal collision-avoidance guarantees. Existing optimization-based planners often become trapped in local minima around narrow passages, while standard learning-based policies struggle to enforce hard safety constraints under distribution shifts. In this work, we introduce \textbf{SafeDiff-Plan}, a hierarchical diffusion-based planning framework that couples conditional trajectory denoising with real-time Control Barrier Function (CBF) projection. Extensive simulation and hardware experiments demonstrate that our approach achieves a 94.2\% success rate across cluttered forest benchmarks while maintaining sub-30\,ms replanning latency.
+\end{abstract}
+
+\input{sections/introduction}
+\input{sections/method}
+\input{sections/experiments}
+
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

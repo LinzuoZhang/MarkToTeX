@@ -1,0 +1,11 @@
+\section{Experiments and Discussion}
+\label{sec:experiments}
+
+We evaluate SafeDiff-Plan against EGO-Planner \cite{zhou2021ego}, a PPO reinforcement learning policy, and an unconstrained diffusion planner across three obstacle density levels (0.15, 0.25, and 0.35 obstacles per square meter). Each method is tested over 100 randomized start-goal pairs with a maximum flight speed of 4.0\,m/s.
+
+In the highest-density benchmark, EGO-Planner attains a 76.0\% success rate due to frequent dead-end traps in narrow corridors, whereas the unconstrained diffusion planner reaches 84.5\% but exhibits occasional grazing collisions. By integrating the CBF projection layer, SafeDiff-Plan raises the overall success rate to 94.2\% with zero fatal collisions and an average replanning time of 26.4\,ms.
+
+\section{Conclusion}
+\label{sec:conclusion}
+
+We presented SafeDiff-Plan, a unified diffusion-and-CBF trajectory planning framework for autonomous aerial navigation. Our results show that combining multimodal generative priors with analytical safety filters resolves the long-standing trade-off between exploratory agility and strict collision avoidance. Future work will extend this framework to multi-agent swarm coordination under communication delays.
