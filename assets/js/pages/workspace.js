@@ -203,6 +203,8 @@ function switchRightTab(tabName) {
   });
   if (tabName === "source") {
     requestAnimationFrame(() => updateSourceGutter());
+  } else if (tabName === "annotations") {
+    requestAnimationFrame(() => syncBriefTruncations(annotationsScroll));
   }
 }
 
@@ -834,8 +836,8 @@ function selectAnnotation(annId, { scrollPdf = false, scrollCard = false } = {})
       updateBatchActions();
       renderAnnotationBoxesOnPdf();
     }
-    const changes = cardEl?.closest('details[data-batch-detail="changes"]');
-    if (changes) changes.open = true;
+    const changes = cardEl?.closest('[data-batch-detail="changes"]');
+    if (changes) setBatchDetailOpen(changes, true);
     cardEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 }
@@ -1045,63 +1047,73 @@ function getValidationSteps(steps) {
   );
 }
 
-function renderChangeDisclosureHtml({ key, title, caption = "", preview, content }) {
+function renderChangeGroupHeadHtml({ title, caption = "", actionHtml = "" }) {
   return `
-    <details class="ll-change-group ll-change-disclosure" data-batch-detail="${key}">
-      <summary>
-        <span class="ll-change-group-title">
-          ${LUCIDE_ICONS.chevronRight}${escapeHtml(title)}
-          ${caption ? `<span class="ll-change-group-caption">${escapeHtml(caption)}</span>` : ""}
-        </span>
-        <span class="ll-change-preview">${escapeHtml(preview)}</span>
-      </summary>
-      ${content}
-    </details>`;
+    <div class="ll-change-group-head">
+      <h3 class="ll-change-group-title">${escapeHtml(title)}${caption ? `<span class="ll-change-group-caption">${escapeHtml(caption)}</span>` : ""}</h3>
+      ${actionHtml}
+    </div>`;
+}
+
+function renderChangeToggleActionHtml({ key, closedLabel, openLabel = "收起", open = false, hidden = false }) {
+  return `<button class="ll-change-text-action" type="button" data-batch-detail-toggle="${escapeHtml(key)}" data-closed-label="${escapeHtml(closedLabel)}" data-open-label="${escapeHtml(openLabel)}" aria-expanded="${open}"${hidden ? " hidden" : ""}>${escapeHtml(open ? openLabel : closedLabel)}</button>`;
 }
 
 function renderAppliedChangeItemsHtml(items, annotationResponses = []) {
   const explanations = new Map(annotationResponses.map((response) => [String(response.annotation_id || ""), response.explanation]));
-  const preview = items.slice(0, 3).map(({ ann, number }) => {
+  const summaryLines = items.map(({ ann, number }) => {
     const text = String(ann.comment || ann.extractedText || "").replace(/\s+/g, " ").trim();
-    return text ? `批注 #${number} · ${text}` : `批注 #${number}`;
-  }).join("\n");
+    const line = text ? `批注 #${number} · ${text}` : `批注 #${number}`;
+    return `<li class="ll-change-brief-item">${escapeHtml(line)}</li>`;
+  }).join("");
   const cards = items.map((item) => renderAnnotationCardHtml(item, {
     appliedView: true,
     fallbackExplanation: explanations.get(String(item.ann.id)),
   })).join("");
-  return renderChangeDisclosureHtml({
-    key: "changes", title: "修改内容", preview,
-    content: `<div class="ll-send-batch-items">${cards}</div>`,
-  });
+  return `
+    <div class="ll-change-group" data-batch-detail="changes" data-open="false">
+      ${renderChangeGroupHeadHtml({
+        title: "修改内容",
+        actionHtml: renderChangeToggleActionHtml({ key: "changes", closedLabel: "详情", openLabel: "收起" }),
+      })}
+      <ul class="ll-change-brief-list">${summaryLines}</ul>
+      <div class="ll-send-batch-items" hidden>${cards}</div>
+    </div>`;
 }
 
 function renderUnlinkedChangeItemsHtml(annotationResponses, stagedEdits) {
   const changeItems = annotationResponses.length
     ? annotationResponses.map((response) => {
         const explanation = response.explanation || response.status || "已处理";
-        return {
-          preview: explanation,
-          html: `<li class="ll-change-item"><p class="ll-change-item-text">${escapeHtml(explanation)}</p></li>`,
-        };
+        return `<p class="ll-change-item-text">${escapeHtml(explanation)}</p>`;
       })
     : stagedEdits.map((entry) => {
         const reason = entry.reason || "已暂存源码修改";
-        return { preview: entry.file ? `${entry.file} · ${reason}` : reason, html: `
-          <li class="ll-change-item">
-            <div class="ll-change-item-meta">
-              <span class="ll-change-item-label">源码修改</span>
-              ${entry.file ? `<button class="ll-change-location" type="button" data-batch-open-file="${escapeHtml(entry.file)}">${escapeHtml(entry.file)}</button>` : ""}
-            </div>
-            <p class="ll-change-item-text">${escapeHtml(reason)}</p>
-          </li>
-        ` };
+        return `
+          <div class="ll-change-item-meta">
+            <span class="ll-change-item-label">源码修改</span>
+            ${entry.file ? `<button class="ll-change-location" type="button" data-batch-open-file="${escapeHtml(entry.file)}">${escapeHtml(entry.file)}</button>` : ""}
+          </div>
+          <p class="ll-change-item-text">${escapeHtml(reason)}</p>
+        `;
       });
 
-  return changeItems.length ? renderChangeDisclosureHtml({
-    key: "changes", title: "修改内容",
-    preview: changeItems.slice(0, 3).map((item) => item.preview).join("\n"),
-    content: `<ul class="ll-change-list">${changeItems.map((item) => item.html).join("")}</ul>`,
-  }) : `<div class="ll-change-group"><h3 class="ll-change-group-title">修改内容</h3><p class="ll-change-empty">暂无结构化修改条目</p></div>`;
+  if (!changeItems.length) {
+    return `<div class="ll-change-group">${renderChangeGroupHeadHtml({ title: "修改内容" })}<p class="ll-change-empty">暂无结构化修改条目</p></div>`;
+  }
+
+  const hasOverflow = changeItems.length > 3;
+  const listHtml = changeItems
+    .map((innerHtml, idx) => `<li class="ll-change-item${idx >= 3 ? " is-overflow-item" : ""}"${idx >= 3 ? " hidden" : ""}>${innerHtml}</li>`)
+    .join("");
+  return `
+    <div class="ll-change-group"${hasOverflow ? ' data-batch-detail="changes" data-open="false"' : ""}>
+      ${renderChangeGroupHeadHtml({
+        title: "修改内容",
+        actionHtml: hasOverflow ? renderChangeToggleActionHtml({ key: "changes", closedLabel: "展开全部", openLabel: "收起" }) : "",
+      })}
+      <ul class="ll-change-list">${listHtml}</ul>
+    </div>`;
 }
 
 function renderChangeSummaryHtml({ revision = null, entries = [], touchedFiles = [], items = [], diffs = [], summary = "" } = {}) {
@@ -1129,29 +1141,31 @@ function renderChangeSummaryHtml({ revision = null, entries = [], touchedFiles =
       `).join("")
     : impactFiles.map((file) => `<button class="ll-change-file" type="button" data-batch-open-file="${escapeHtml(file)}">${escapeHtml(file)}</button>`).join("");
 
-  const validationItems = validationSteps.map((step) => {
+  const hasValidationOverflow = validationSteps.length > 3;
+  const validationHtml = validationSteps.map((step, idx) => {
     const state = step.running ? "running" : step.ok === false ? "error" : "success";
     const label = step.running ? "执行中" : step.ok === false ? "失败" : "成功";
     const title = step.label || step.tool || "工具验证";
-    return {
-      preview: [label, title, step.summary].filter(Boolean).join(" · "),
-      html: `
-          <div class="ll-change-validation is-${state}">
-            ${executionStatusIconHtml(state, label)}
-            <span class="ll-change-validation-main">
-              <span>${escapeHtml(title)}</span>
-              ${step.summary ? `<span class="ll-change-validation-result">${escapeHtml(step.summary)}</span>` : ""}
-            </span>
-            ${step.tool ? `<code>${escapeHtml(step.tool)}</code>` : ""}
-          </div>
-      `,
-    };
-  });
+    return `
+      <div class="ll-change-validation is-${state}${idx >= 3 ? " is-overflow-item" : ""}"${idx >= 3 ? " hidden" : ""}>
+        ${executionStatusIconHtml(state, label)}
+        <span class="ll-change-validation-main">
+          <span>${escapeHtml(title)}</span>
+          ${step.summary ? `<span class="ll-change-validation-result">${escapeHtml(step.summary)}</span>` : ""}
+        </span>
+        ${step.tool ? `<code>${escapeHtml(step.tool)}</code>` : ""}
+      </div>
+    `;
+  }).join("");
 
-  const brief = rawSummary ? renderChangeDisclosureHtml({
-    key: "summary", title: "简报", preview: rawSummary,
-    content: `<p class="ll-change-original">${escapeHtml(rawSummary)}</p>`,
-  }) : "";
+  const brief = rawSummary ? `
+    <div class="ll-change-group ll-change-brief" data-batch-detail="summary" data-open="false">
+      ${renderChangeGroupHeadHtml({
+        title: "简报",
+        actionHtml: renderChangeToggleActionHtml({ key: "summary", closedLabel: "展开全文", openLabel: "收起", hidden: true }),
+      })}
+      <p class="ll-change-original ll-change-brief-text is-clamped">${escapeHtml(rawSummary)}</p>
+    </div>` : "";
 
   return `
     <div class="ll-change-summary">
@@ -1160,14 +1174,18 @@ function renderChangeSummaryHtml({ revision = null, entries = [], touchedFiles =
         ? renderAppliedChangeItemsHtml(items, annotationResponses)
         : renderUnlinkedChangeItemsHtml(annotationResponses, stagedEdits)}
       <div class="ll-change-group">
-        <h3 class="ll-change-group-title">影响范围</h3>
+        ${renderChangeGroupHeadHtml({ title: "影响范围" })}
         ${impactHtml ? `<div class="ll-change-impact">${impactHtml}</div>` : `<p class="ll-change-empty">尚未产生文件变更记录</p>`}
       </div>
-      ${validationItems.length ? renderChangeDisclosureHtml({
-        key: "validation", title: "校验结果", caption: "工具实际验证",
-        preview: validationItems.slice(0, 3).map((item) => item.preview).join("\n"),
-        content: `<div class="ll-change-validations">${validationItems.map((item) => item.html).join("")}</div>`,
-      }) : `<div class="ll-change-group"><h3 class="ll-change-group-title">校验结果</h3><p class="ll-change-empty">未记录工具验证结果</p></div>`}
+      ${validationSteps.length ? `
+        <div class="ll-change-group"${hasValidationOverflow ? ' data-batch-detail="validation" data-open="false"' : ""}>
+          ${renderChangeGroupHeadHtml({
+            title: "校验结果",
+            caption: "工具实际验证",
+            actionHtml: hasValidationOverflow ? renderChangeToggleActionHtml({ key: "validation", closedLabel: "展开全部", openLabel: "收起" }) : "",
+          })}
+          <div class="ll-change-validations">${validationHtml}</div>
+        </div>` : `<div class="ll-change-group">${renderChangeGroupHeadHtml({ title: "校验结果" })}<p class="ll-change-empty">未记录工具验证结果</p></div>`}
     </div>
   `;
 }
@@ -1247,19 +1265,14 @@ function renderAiThinkingPanel({ scrollIntoView = false } = {}) {
         ${statusText}
         ${
           timelineEntries.length
-            ? `<details class="ll-execution-log"${shouldOpenLog ? " open" : ""}>
-                <summary>
-                  <span>执行日志</span>
-                  <span>${timelineEntries.length} 个节点</span>
-                </summary>
-                <ol id="aiThinkingStepsList" class="ll-thinking-steps" aria-label="执行日志">${timeline}</ol>
-              </details>`
+            ? renderBatchLogHtml(timeline, `${timelineEntries.length} 个节点`, shouldOpenLog)
             : ""
         }
       </div>
     </details>
   `;
   restoreBatchDetails(aiThinkingHost);
+  syncBriefTruncations(aiThinkingHost);
   if (showActiveBatch) annotationsScroll.scrollTop = scrollTop;
   if (wasBatchHeaderFocused) aiThinkingHost.querySelector(".ll-send-batch-head")?.focus({ preventScroll: true });
   updateBatchActions();
@@ -1267,6 +1280,7 @@ function renderAiThinkingPanel({ scrollIntoView = false } = {}) {
   const card = document.getElementById("aiThinkingCard");
   card?.addEventListener("toggle", () => {
     if (aiThinkingState) aiThinkingState.open = card.open;
+    if (card.open) syncBriefTruncations(card);
   });
   document.getElementById("stopAiRevisionBtn")?.addEventListener("click", (e) => {
     e.preventDefault();
@@ -1553,10 +1567,21 @@ function renderAnnotationCardHtml({ ann, number }, { appliedView = false, fallba
       }
       ${
         explanation
-          ? `<details class="ll-ann-record" data-record-key="${escapeHtml(recordKey)}"${isRecordOpen ? " open" : ""}>
-              <summary class="ll-ann-record-summary">${LUCIDE_ICONS.chevronRight}<span>修改记录</span></summary>
-              <div class="ll-ann-record-body">${escapeHtml(explanation)}</div>
-            </details>`
+          ? appliedView
+            ? `<details class="ll-ann-record is-applied-record" data-record-key="${escapeHtml(recordKey)}"${isRecordOpen ? " open" : ""}>
+                <summary class="ll-ann-record-summary">
+                  <span>修改记录</span>
+                  <span class="ll-change-text-action ll-record-toggle-label" aria-hidden="true">
+                    <span class="ll-toggle-open-text">查看</span>
+                    <span class="ll-toggle-close-text">收起</span>
+                  </span>
+                </summary>
+                <div class="ll-ann-record-body">${escapeHtml(explanation)}</div>
+              </details>`
+            : `<details class="ll-ann-record" data-record-key="${escapeHtml(recordKey)}"${isRecordOpen ? " open" : ""}>
+                <summary class="ll-ann-record-summary">${LUCIDE_ICONS.chevronRight}<span>修改记录</span></summary>
+                <div class="ll-ann-record-body">${escapeHtml(explanation)}</div>
+              </details>`
           : ""
       }
       ${
@@ -1661,6 +1686,7 @@ function setBatchExpanded(batch, open) {
   appliedBatchOpenState.set(batch.dataset.batchId, open);
   batch.querySelector(".ll-send-batch-head").setAttribute("aria-expanded", String(open));
   batch.querySelector(".ll-send-batch-body").hidden = !open;
+  if (open) syncBriefTruncations(batch);
 }
 
 function getVisibleBatches() {
@@ -1677,6 +1703,19 @@ function updateBatchActions() {
 }
 
 annotationsScroll.addEventListener("click", (event) => {
+  const detailToggle = event.target.closest("button[data-batch-detail-toggle]");
+  if (detailToggle) {
+    const container = detailToggle.closest("[data-batch-detail]");
+    if (!container) return;
+    event.preventDefault();
+    event.stopPropagation();
+    closeAllAnnotationMenus();
+    setBatchDetailOpen(container, !isBatchDetailOpen(container));
+    if (container.dataset.batchDetail === "summary") {
+      syncBriefTruncations(container.closest("[data-batch-id]") || annotationsScroll);
+    }
+    return;
+  }
   if (event.target.closest(".ll-batch-header-actions")) return;
   const bar = event.target.closest(".ll-send-batch-bar");
   if (!bar) return;
@@ -1721,11 +1760,82 @@ appliedBatchActions.addEventListener("click", (event) => {
   renderAnnotationBoxesOnPdf();
 });
 
+function isBatchDetailOpen(container) {
+  if (!container) return false;
+  if (container.tagName === "DETAILS") return container.open;
+  return container.dataset.open === "true";
+}
+
+function setBatchDetailOpen(container, open) {
+  if (!container) return;
+  if (container.tagName === "DETAILS") {
+    container.open = open;
+    return;
+  }
+  const detailKey = container.dataset.batchDetail;
+  container.dataset.open = String(open);
+  const toggleBtn = container.querySelector(":scope > .ll-change-group-head [data-batch-detail-toggle], :scope > .ll-batch-log-head [data-batch-detail-toggle]");
+  if (toggleBtn) {
+    toggleBtn.setAttribute("aria-expanded", String(open));
+    const openLabel = toggleBtn.dataset.openLabel || "收起";
+    const closedLabel = toggleBtn.dataset.closedLabel || "展开";
+    toggleBtn.textContent = open ? openLabel : closedLabel;
+  }
+  if (detailKey === "summary") {
+    const textEl = container.querySelector(".ll-change-brief-text");
+    if (textEl) textEl.classList.toggle("is-clamped", !open);
+  } else if (detailKey === "changes") {
+    const previewEl = container.querySelector(".ll-change-brief-list");
+    const detailEl = container.querySelector(".ll-send-batch-items");
+    if (previewEl && detailEl) {
+      previewEl.hidden = open;
+      detailEl.hidden = !open;
+    }
+    container.querySelectorAll(".is-overflow-item").forEach((item) => {
+      item.hidden = !open;
+    });
+  } else if (detailKey === "validation") {
+    container.querySelectorAll(".is-overflow-item").forEach((item) => {
+      item.hidden = !open;
+    });
+  } else if (detailKey === "log") {
+    const stepsEl = container.querySelector(".ll-thinking-steps");
+    if (stepsEl) stepsEl.hidden = !open;
+  }
+}
+
+function syncBriefTruncations(root = annotationsScroll) {
+  if (!root) return;
+  root.querySelectorAll('[data-batch-detail="summary"]').forEach((group) => {
+    const textEl = group.querySelector(".ll-change-brief-text");
+    const btn = group.querySelector('[data-batch-detail-toggle="summary"]');
+    if (!textEl || !btn || textEl.clientWidth === 0) return;
+    const expanded = isBatchDetailOpen(group);
+    textEl.classList.add("is-clamped");
+    const overflows = textEl.scrollHeight > textEl.clientHeight + 1;
+    if (expanded) textEl.classList.remove("is-clamped");
+    btn.hidden = !overflows;
+    btn.textContent = expanded ? (btn.dataset.openLabel || "收起") : (btn.dataset.closedLabel || "展开全文");
+  });
+}
+
+if (typeof ResizeObserver !== "undefined") {
+  let briefResizeRaf = 0;
+  const briefResizeObserver = new ResizeObserver(() => {
+    if (briefResizeRaf) cancelAnimationFrame(briefResizeRaf);
+    briefResizeRaf = requestAnimationFrame(() => {
+      briefResizeRaf = 0;
+      syncBriefTruncations(annotationsScroll);
+    });
+  });
+  briefResizeObserver.observe(annotationsScroll);
+}
+
 function rememberBatchDetails(host) {
   host.querySelectorAll("[data-batch-id]").forEach((batch) => {
     const state = new Map();
-    batch.querySelectorAll("details[data-batch-detail]").forEach((details) => {
-      state.set(details.dataset.batchDetail, details.open);
+    batch.querySelectorAll("[data-batch-detail]").forEach((el) => {
+      state.set(el.dataset.batchDetail, isBatchDetailOpen(el));
     });
     appliedBatchDetailState.set(batch.dataset.batchId, state);
   });
@@ -1735,8 +1845,10 @@ function restoreBatchDetails(host) {
   host.querySelectorAll("[data-batch-id]").forEach((batch) => {
     const state = appliedBatchDetailState.get(batch.dataset.batchId);
     if (!state) return;
-    batch.querySelectorAll("details[data-batch-detail]").forEach((details) => {
-      if (state.has(details.dataset.batchDetail)) details.open = state.get(details.dataset.batchDetail);
+    batch.querySelectorAll("[data-batch-detail]").forEach((el) => {
+      if (state.has(el.dataset.batchDetail)) {
+        setBatchDetailOpen(el, state.get(el.dataset.batchDetail));
+      }
     });
   });
 }
@@ -1836,13 +1948,16 @@ function renderAppliedBatchHtml(batch, defaultOpen) {
 
 function renderBatchLogHtml(timeline, counters, open = false) {
   return `
-    <details class="ll-execution-log ll-batch-log" data-batch-detail="log"${open ? " open" : ""}>
-      <summary>
-        <span class="ll-batch-log-title">${LUCIDE_ICONS.chevronRight}<span>执行日志</span></span>
-        <span>${escapeHtml(counters)}</span>
-      </summary>
-      <ol class="ll-thinking-steps" aria-label="执行日志">${timeline}</ol>
-    </details>`;
+    <section class="ll-execution-log ll-batch-log" data-batch-detail="log" data-open="${open ? "true" : "false"}">
+      <div class="ll-batch-log-head">
+        <h3 class="ll-batch-log-title">执行日志</h3>
+        <div class="ll-batch-log-right">
+          <span class="ll-batch-log-meta">${escapeHtml(counters)}</span>
+          ${renderChangeToggleActionHtml({ key: "log", closedLabel: "查看", openLabel: "收起", open })}
+        </div>
+      </div>
+      <ol class="ll-thinking-steps" aria-label="执行日志"${open ? "" : " hidden"}>${timeline}</ol>
+    </section>`;
 }
 
 annotationsList.addEventListener("click", (event) => {
@@ -1922,6 +2037,8 @@ function renderAnnotationsPanel() {
       .map((batch, index) => renderAppliedBatchHtml(batch, index === 0 && !hasLiveBatch))
       .join("");
     restoreBatchDetails(annotationsList);
+    syncBriefTruncations(annotationsList);
+    requestAnimationFrame(() => syncBriefTruncations(annotationsList));
 
     annotationsList.querySelectorAll("[data-batch-open-file]").forEach((btn) => {
       btn.addEventListener("click", (e) => {

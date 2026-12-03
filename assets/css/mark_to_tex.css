@@ -2718,28 +2718,78 @@
 .ll-change-group + .ll-change-group {
   border-top: 1px solid var(--ll-border);
 }
-.ll-change-group-title {
+.ll-change-group-head {
   display: flex;
   align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+.ll-change-group-title,
+.ll-batch-log-title {
+  display: inline-flex;
+  align-items: baseline;
   gap: 6px;
+  min-width: 0;
   margin: 0;
+  padding: 0;
   color: var(--ll-ink);
-  font-size: 12.5px;
+  font-size: 13px;
   font-weight: 600;
-  line-height: 1.5;
+  line-height: 20px;
 }
 .ll-change-group-caption {
   color: var(--ll-ink-muted);
   font-size: 11px;
   font-weight: 400;
 }
+.ll-change-text-action {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  min-height: 20px;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--ll-ink-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 400;
+  line-height: 20px;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: color 80ms ease;
+}
+.ll-change-text-action[hidden] {
+  display: none;
+}
+.ll-change-text-action:hover:not(:disabled) {
+  background: transparent;
+  box-shadow: none;
+  color: var(--ll-ink);
+}
+.ll-change-text-action:active:not(:disabled) {
+  color: var(--ll-primary-active);
+}
+.latex-workspace-page .ll-change-text-action:focus-visible {
+  outline: 2px solid var(--ll-primary);
+  outline-offset: 2px;
+}
 .ll-change-list {
-  margin: 0;
+  margin: 4px 0 0;
   padding: 0;
   list-style: none;
 }
 .ll-change-item {
   padding: 5px 0;
+}
+.ll-change-item[hidden] {
+  display: none;
+}
+.ll-change-item:first-child {
+  padding-top: 0;
 }
 .ll-change-item + .ll-change-item {
   border-top: 1px solid var(--ll-border);
@@ -2789,46 +2839,49 @@
   outline: 2px solid var(--ll-primary);
   outline-offset: 2px;
 }
-.ll-change-disclosure > summary,
 .ll-change-diff > summary,
-.ll-execution-log > summary,
 .ll-execution-node-details > summary {
   list-style: none;
 }
-.ll-change-disclosure > summary::-webkit-details-marker,
 .ll-change-diff > summary::-webkit-details-marker,
-.ll-execution-log > summary::-webkit-details-marker,
 .ll-execution-node-details > summary::-webkit-details-marker {
   display: none;
 }
-.ll-change-disclosure > summary {
-  cursor: pointer;
-}
-.ll-change-disclosure[open] > summary .ll-ann-record-chevron {
-  transform: rotate(90deg);
-}
 .ll-change-original,
-.ll-change-preview {
+.ll-change-brief-list {
   margin: 4px 0 0;
   color: var(--ll-ink-secondary);
   font-size: 12px;
   line-height: 1.6;
-  white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
-.ll-change-preview {
+.ll-change-original {
+  white-space: pre-wrap;
+}
+.ll-change-brief-text.is-clamped {
   display: -webkit-box;
   -webkit-box-orient: vertical;
   -webkit-line-clamp: 3;
   overflow: hidden;
 }
-.ll-change-disclosure[open] > summary .ll-change-preview {
+.ll-change-brief-list {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 0;
+  list-style: none;
+}
+.ll-change-brief-list[hidden] {
   display: none;
+}
+.ll-change-brief-item {
+  margin: 0;
 }
 .ll-change-impact {
   display: flex;
   flex-direction: column;
   gap: 3px;
+  margin-top: 2px;
 }
 .ll-change-file {
   align-self: flex-start;
@@ -2877,12 +2930,19 @@
 .ll-change-validations {
   display: flex;
   flex-direction: column;
+  margin-top: 4px;
 }
 .ll-change-validation {
   display: flex;
   align-items: flex-start;
   gap: 7px;
   padding: 3px 0;
+}
+.ll-change-validation[hidden] {
+  display: none;
+}
+.ll-change-validation .ll-execution-status-icon {
+  margin-top: 2.5px;
 }
 .ll-change-validation-main {
   display: flex;
@@ -2903,30 +2963,36 @@
   font-size: 11px;
 }
 .ll-change-empty {
-  margin: 0;
+  margin: 4px 0 0;
   color: var(--ll-ink-muted);
   font-size: 11.5px;
 }
 
 .ll-execution-log {
+  padding: 8px 0;
   border-top: 1px solid var(--ll-border);
 }
-.ll-execution-log > summary {
+.ll-batch-log-head {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  min-height: 34px;
-  color: var(--ll-ink);
-  font-size: 12px;
-  font-weight: 600;
-  cursor: pointer;
+  min-width: 0;
 }
-.ll-execution-log > summary span:last-child {
+.ll-batch-log-right {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  white-space: nowrap;
+}
+.ll-batch-log-meta {
   color: var(--ll-ink-muted);
   font-family: var(--note-mono);
   font-size: 11px;
   font-weight: 400;
+  line-height: 20px;
+  font-variant-numeric: tabular-nums;
 }
 .ll-thinking-steps {
   position: relative;
@@ -2934,6 +3000,12 @@
   max-height: none;
   overflow: visible;
   padding: 2px 0 4px;
+}
+.ll-thinking-steps[hidden] {
+  display: none;
+}
+.ll-batch-log > .ll-thinking-steps {
+  margin-top: 4px;
 }
 .ll-thinking-steps::before {
   content: "";
@@ -3272,6 +3344,9 @@
   margin-top: 4px;
   border-top: 1px solid var(--ll-border);
 }
+.ll-send-batch-items[hidden] {
+  display: none;
+}
 .ll-send-batch-items .ll-ann-card {
   padding-inline: 0;
 }
@@ -3283,6 +3358,23 @@
   border-radius: 0;
   background: transparent;
 }
+.ll-ann-record.is-applied-record > .ll-ann-record-summary {
+  justify-content: space-between;
+  padding: 0;
+}
+.ll-ann-record.is-applied-record > .ll-ann-record-summary:hover {
+  background: transparent;
+}
+.ll-ann-record.is-applied-record > .ll-ann-record-summary:hover .ll-record-toggle-label {
+  color: var(--ll-ink);
+}
+.ll-ann-record.is-applied-record[open] > .ll-ann-record-summary .ll-toggle-open-text,
+.ll-ann-record.is-applied-record:not([open]) > .ll-ann-record-summary .ll-toggle-close-text {
+  display: none;
+}
+.ll-ann-record.is-applied-record > .ll-ann-record-body {
+  padding: 4px 0 2px;
+}
 .ll-send-batch-runtime {
   display: flex;
   align-items: center;
@@ -3293,20 +3385,8 @@
   flex: 1;
   border: 0;
 }
-.ll-batch-log {
-  padding: 0 12px;
-}
-.ll-batch-log-title {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-}
-.ll-batch-log > summary .ll-batch-log-title > span {
-  color: inherit;
-  font: inherit;
-}
-.ll-batch-log[open] > summary .ll-ann-record-chevron {
-  transform: rotate(90deg);
+.ll-send-batch-body > .ll-batch-log {
+  padding: 8px 12px;
 }
 .ll-send-batch-log-empty {
   margin: 0;
