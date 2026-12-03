@@ -1876,217 +1876,7 @@
   color: #92400e;
   cursor: default;
 }
-/* === Revision History Tab (GitHub Commit History / VS Code Timeline Style) === */
-.ll-history-scroll {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-  padding: 0;
-  display: flex;
-  flex-direction: column;
-  gap: 0;
-  background: var(--ll-bg);
-}
-.ll-history-date-group {
-  display: flex;
-  flex-direction: column;
-}
-.ll-history-date-header {
-  position: sticky;
-  top: 0;
-  z-index: 4;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  height: 28px;
-  padding: 0 16px;
-  border-bottom: 1px solid var(--ll-border);
-  background: var(--ll-bg-subtle);
-  color: var(--ll-ink-secondary);
-  font-size: 12px;
-  font-weight: 500;
-  line-height: 1;
-}
-.ll-history-date-count {
-  color: var(--ll-ink-muted);
-  font-weight: 400;
-  font-variant-numeric: tabular-nums;
-}
-.ll-history-item {
-  position: relative;
-  padding: 12px 16px;
-  border-bottom: 1px solid var(--ll-border);
-  background: var(--ll-bg);
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  transition: background-color 80ms ease;
-}
-.ll-history-item:hover {
-  background: #fcfcfd;
-}
-.ll-history-item.is-current::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  top: 0;
-  bottom: 0;
-  width: 2px;
-  background: var(--ll-status-ok);
-}
-.ll-history-item.is-rolled-back .ll-history-title {
-  color: var(--ll-ink-secondary);
-}
-.ll-history-top {
-  display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 8px;
-}
-.ll-history-title {
-  flex: 1 1 auto;
-  min-width: 0;
-  margin: 0;
-  color: var(--ll-ink);
-  font-size: 13px;
-  font-weight: 500;
-  line-height: 1.45;
-  overflow-wrap: anywhere;
-}
-.ll-history-time {
-  flex: 0 0 auto;
-  color: var(--ll-ink-muted);
-  font-family: var(--note-mono);
-  font-size: 12px;
-  line-height: 1.45;
-  font-variant-numeric: tabular-nums;
-  white-space: nowrap;
-}
-.ll-history-meta-row {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 4px;
-  color: var(--ll-ink-muted);
-  font-size: 12px;
-  line-height: 1.4;
-  font-variant-numeric: tabular-nums;
-}
-.ll-history-state {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  font-size: 12px;
-  line-height: 1.4;
-  white-space: nowrap;
-}
-.ll-history-state.is-current {
-  color: var(--ll-ink);
-  font-weight: 500;
-}
-.ll-history-state-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: var(--ll-status-ok);
-  flex: 0 0 6px;
-}
-.ll-history-state.is-latest {
-  color: var(--ll-ink-secondary);
-}
-.ll-history-state.is-rolled-back {
-  color: var(--ll-ink-muted);
-}
-.ll-history-state svg {
-  width: 14px;
-  height: 14px;
-  flex: 0 0 14px;
-  fill: none;
-  stroke: currentColor;
-  stroke-width: 1.6;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-.ll-history-stat-add {
-  color: var(--ll-diff-add-ink);
-  font-family: var(--note-mono);
-}
-.ll-history-stat-del {
-  color: var(--ll-diff-del-ink);
-  font-family: var(--note-mono);
-}
-.ll-history-summary-block {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.ll-history-summary {
-  margin: 0;
-  color: var(--ll-ink-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-  overflow-wrap: anywhere;
-}
-.ll-history-summary.is-clamped {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-}
-.ll-history-extra-details {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  padding: 8px;
-  border: 1px solid var(--ll-border);
-  border-radius: var(--ll-radius-sm);
-  background: var(--ll-bg-subtle);
-  color: var(--ll-ink-secondary);
-  font-size: 12px;
-  line-height: 1.5;
-}
-.ll-history-extra-label {
-  color: var(--ll-ink);
-  font-weight: 500;
-}
-.ll-history-extra-list {
-  margin: 0;
-  padding-left: 16px;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
-.ll-history-expand-btn {
-  align-self: flex-start;
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  height: 20px;
-  padding: 0;
-  border: 0;
-  border-radius: var(--ll-radius-sm);
-  background: transparent;
-  color: var(--ll-ink-muted);
-  font-family: inherit;
-  font-size: 12px;
-  cursor: pointer;
-  transition: color 80ms ease;
-}
-.ll-history-expand-btn:hover {
-  color: var(--ll-ink);
-}
-.latex-workspace-page .ll-history-expand-btn:focus-visible {
-  outline: 2px solid var(--ll-primary);
-  outline-offset: 2px;
-}
-
-/* === GitHub Unified Diff (Shared by History, Preview, and Main Diff Viewer) === */
-.ll-history-files {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-}
+/* === Unified Diff (Shared by Applied Batches, Preview, and Main Diff Viewer) === */
 .ll-diff-preview-files {
   display: flex;
   flex-direction: column;
@@ -2289,14 +2079,6 @@
   color: var(--ll-ink-muted);
   font-size: 12px;
   text-align: center;
-}
-
-.ll-history-actions {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  min-height: 24px;
-  margin-left: -4px;
 }
 
 /* === Main-pane Full Diff Viewer (IDE Editor Stage Overlay) === */
@@ -2930,29 +2712,23 @@
   font-size: 12px;
   line-height: 1.6;
 }
-.ll-change-summary-title {
+.ll-change-group {
+  padding: 8px 0;
+}
+.ll-change-group + .ll-change-group {
+  border-top: 1px solid var(--ll-border);
+}
+.ll-change-group-title {
+  display: flex;
+  align-items: center;
+  gap: 6px;
   margin: 0;
-  padding: 10px 0 8px;
   color: var(--ll-ink);
   font-size: 12.5px;
   font-weight: 600;
-  line-height: 1.4;
-}
-.ll-change-group {
-  padding: 8px 0;
-  border-top: 1px solid var(--ll-border);
-}
-.ll-change-group h4 {
-  display: flex;
-  align-items: baseline;
-  gap: 6px;
-  margin: 0 0 5px;
-  color: var(--ll-ink);
-  font-size: 11.5px;
-  font-weight: 600;
   line-height: 1.5;
 }
-.ll-change-group h4 span {
+.ll-change-group-caption {
   color: var(--ll-ink-muted);
   font-size: 11px;
   font-weight: 400;
@@ -2984,33 +2760,9 @@
   margin: 2px 0 0;
   color: var(--ll-ink-secondary);
   line-height: 1.6;
-}
-.ll-change-item-detail {
-  margin-top: 2px;
-}
-.ll-change-item-detail > summary {
-  display: inline-flex;
-  color: var(--ll-ink-muted);
-  font-size: 11px;
-  cursor: pointer;
-  list-style: none;
-}
-.ll-change-item-detail > summary::-webkit-details-marker {
-  display: none;
-}
-.ll-change-item-detail > summary:hover {
-  color: var(--ll-ink);
-}
-.ll-change-item-detail > p {
-  margin: 4px 0 0;
-  padding: 8px;
-  border-radius: var(--ll-radius-sm);
-  background: var(--ll-bg-subtle);
-  color: var(--ll-ink-secondary);
-  line-height: 1.6;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
-.ll-change-ann-link,
 .ll-change-location,
 .ll-change-file {
   padding: 0;
@@ -3021,57 +2773,57 @@
   line-height: 1.6;
   cursor: pointer;
 }
-.ll-change-ann-link {
-  flex: 0 0 auto;
-  color: var(--ll-ink);
-  font-weight: 600;
-}
 .ll-change-location,
 .ll-change-file {
   color: var(--ll-ink-muted);
   text-align: left;
   overflow-wrap: anywhere;
 }
-.ll-change-ann-link:hover,
 .ll-change-location:hover,
 .ll-change-file:hover {
   color: var(--ll-primary);
   text-decoration: underline;
   text-underline-offset: 2px;
 }
-.latex-workspace-page :is(.ll-change-ann-link, .ll-change-location, .ll-change-file):focus-visible {
+.latex-workspace-page :is(.ll-change-location, .ll-change-file):focus-visible {
   outline: 2px solid var(--ll-primary);
   outline-offset: 2px;
 }
-.ll-change-raw {
-  margin-top: 5px;
-}
-.ll-change-raw > summary,
+.ll-change-disclosure > summary,
 .ll-change-diff > summary,
 .ll-execution-log > summary,
 .ll-execution-node-details > summary {
   list-style: none;
 }
-.ll-change-raw > summary::-webkit-details-marker,
+.ll-change-disclosure > summary::-webkit-details-marker,
 .ll-change-diff > summary::-webkit-details-marker,
 .ll-execution-log > summary::-webkit-details-marker,
 .ll-execution-node-details > summary::-webkit-details-marker {
   display: none;
 }
-.ll-change-raw > summary {
-  display: inline-flex;
-  color: var(--ll-ink-muted);
-  font-size: 11.5px;
+.ll-change-disclosure > summary {
   cursor: pointer;
 }
-.ll-change-raw > summary:hover { color: var(--ll-ink); }
-.ll-change-raw > p {
-  margin: 5px 0 0;
-  padding: 8px;
-  border-radius: var(--ll-radius-sm);
-  background: var(--ll-bg-subtle);
+.ll-change-disclosure[open] > summary .ll-ann-record-chevron {
+  transform: rotate(90deg);
+}
+.ll-change-original,
+.ll-change-preview {
+  margin: 4px 0 0;
   color: var(--ll-ink-secondary);
+  font-size: 12px;
+  line-height: 1.6;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.ll-change-preview {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  overflow: hidden;
+}
+.ll-change-disclosure[open] > summary .ll-change-preview {
+  display: none;
 }
 .ll-change-impact {
   display: flex;
@@ -3141,6 +2893,8 @@
 .ll-change-validation-result {
   color: var(--ll-ink-muted);
   font-size: 11.5px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
 }
 .ll-change-validation code {
   flex: 0 0 auto;
@@ -3280,7 +3034,6 @@
   overflow-anchor: none;
 }
 .ll-thinking-host.is-applied-batch-host {
-  order: -1;
   padding: 0;
   border: 0;
 }
@@ -3372,8 +3125,16 @@
 .ll-send-batch-body:not([hidden]) {
   border-top: 1px solid var(--ll-border);
 }
+.ll-batch-revision-actions {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  padding: 4px 12px;
+  border-bottom: 1px solid var(--ll-border);
+}
 .ll-send-batch-body > .ll-change-summary {
-  padding: 8px 12px;
+  padding-inline: 12px;
 }
 .ll-send-batch-global {
   margin: 0;
@@ -3384,7 +3145,11 @@
   overflow-wrap: anywhere;
 }
 .ll-send-batch-items {
+  margin-top: 4px;
   border-top: 1px solid var(--ll-border);
+}
+.ll-send-batch-items .ll-ann-card {
+  padding-inline: 0;
 }
 .ll-send-batch-items .ll-ann-card:last-child {
   border-bottom: 0;

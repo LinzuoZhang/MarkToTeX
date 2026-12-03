@@ -67,8 +67,6 @@ const compileErrorsList = document.getElementById("compileErrorsList");
 const compileTimeLabel = document.getElementById("compileTimeLabel");
 const compileLogPre = document.getElementById("compileLogPre");
 
-const historyScroll = document.getElementById("historyScroll");
-
 const mainDiffViewer = document.getElementById("mainDiffViewer");
 const mainDiffTitle = document.getElementById("mainDiffTitle");
 const mainDiffMeta = document.getElementById("mainDiffMeta");
@@ -118,9 +116,8 @@ const batchStorageKey = `latexlantern:applied-batches:${projectId}`;
 const appliedBatchOpenState = readAppliedBatchOpenState();
 const appliedBatchDetailState = new Map();
 const annotationScrollPositions = new Map();
-const historySummaryExpandedState = new Set();
-const historyDiffOpenState = new Map();
 let activeMainDiffState = null;
+let isRollingBack = false;
 
 // Lucide linear SVG icons (14px–16px, stroke-based)
 const LUCIDE_ICONS = {
@@ -136,7 +133,6 @@ const LUCIDE_ICONS = {
   rotateCcw: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
   ellipsis: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>',
   trash: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/><line x1="10" x2="10" y1="11" y2="17"/><line x1="14" x2="14" y1="11" y2="17"/></svg>',
-  history: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg>',
 };
 
 function closeAllAnnotationMenus() {
@@ -183,7 +179,6 @@ function switchRightTab(tabName) {
     annotations: "tabPanelAnnotations",
     source: "tabPanelSource",
     compile: "tabPanelCompile",
-    history: "tabPanelHistory",
   };
   Object.entries(map).forEach(([k, id]) => {
     document.getElementById(id).classList.toggle("active", k === tabName);
@@ -246,7 +241,6 @@ async function loadProject({ reloadPdf = true, keepScroll = false } = {}) {
     renderFileSelectors();
     renderCompileTab();
     renderAnnotationsPanel();
-    renderHistoryTab();
 
     // Load initial source file
     const editableFiles = (project.files || []).filter((f) => f.editable);
@@ -804,6 +798,8 @@ function selectAnnotation(annId, { scrollPdf = false, scrollCard = false } = {})
       persistAppliedBatchOpenState();
       updateBatchActions();
     }
+    const changes = cardEl?.closest('details[data-batch-detail="changes"]');
+    if (changes) changes.open = true;
     cardEl?.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 }
@@ -1013,68 +1009,77 @@ function getValidationSteps(steps) {
   );
 }
 
+function renderChangeDisclosureHtml({ key, title, caption = "", preview, content }) {
+  return `
+    <details class="ll-change-group ll-change-disclosure" data-batch-detail="${key}">
+      <summary>
+        <span class="ll-change-group-title">
+          ${LUCIDE_ICONS.chevronRight}${escapeHtml(title)}
+          ${caption ? `<span class="ll-change-group-caption">${escapeHtml(caption)}</span>` : ""}
+        </span>
+        <span class="ll-change-preview">${escapeHtml(preview)}</span>
+      </summary>
+      ${content}
+    </details>`;
+}
+
+function renderAppliedChangeItemsHtml(items, annotationResponses = []) {
+  const explanations = new Map(annotationResponses.map((response) => [String(response.annotation_id || ""), response.explanation]));
+  const preview = items.slice(0, 3).map(({ ann, number }) => {
+    const text = String(ann.comment || ann.extractedText || "").replace(/\s+/g, " ").trim();
+    return text ? `批注 #${number} · ${text}` : `批注 #${number}`;
+  }).join("\n");
+  const cards = items.map((item) => renderAnnotationCardHtml(item, {
+    appliedView: true,
+    fallbackExplanation: explanations.get(String(item.ann.id)),
+  })).join("");
+  return renderChangeDisclosureHtml({
+    key: "changes", title: "修改内容", preview,
+    content: `<div class="ll-send-batch-items">${cards}</div>`,
+  });
+}
+
+function renderUnlinkedChangeItemsHtml(annotationResponses, stagedEdits) {
+  const changeItems = annotationResponses.length
+    ? annotationResponses.map((response) => {
+        const explanation = response.explanation || response.status || "已处理";
+        return {
+          preview: explanation,
+          html: `<li class="ll-change-item"><p class="ll-change-item-text">${escapeHtml(explanation)}</p></li>`,
+        };
+      })
+    : stagedEdits.map((entry) => {
+        const reason = entry.reason || "已暂存源码修改";
+        return { preview: entry.file ? `${entry.file} · ${reason}` : reason, html: `
+          <li class="ll-change-item">
+            <div class="ll-change-item-meta">
+              <span class="ll-change-item-label">源码修改</span>
+              ${entry.file ? `<button class="ll-change-location" type="button" data-batch-open-file="${escapeHtml(entry.file)}">${escapeHtml(entry.file)}</button>` : ""}
+            </div>
+            <p class="ll-change-item-text">${escapeHtml(reason)}</p>
+          </li>
+        ` };
+      });
+
+  return changeItems.length ? renderChangeDisclosureHtml({
+    key: "changes", title: "修改内容",
+    preview: changeItems.slice(0, 3).map((item) => item.preview).join("\n"),
+    content: `<ul class="ll-change-list">${changeItems.map((item) => item.html).join("")}</ul>`,
+  }) : `<div class="ll-change-group"><h3 class="ll-change-group-title">修改内容</h3><p class="ll-change-empty">暂无结构化修改条目</p></div>`;
+}
+
 function renderChangeSummaryHtml({ revision = null, entries = [], touchedFiles = [], items = [], diffs = [], summary = "" } = {}) {
   const reportStep = [...entries].reverse().find((entry) => entry?.kind === "report");
   const rawSummary = String(summary || reportStep?.summary || revision?.summary || "").trim();
   const annotationResponses = Array.isArray(revision?.annotationResponses) ? revision.annotationResponses : [];
-  const itemById = new Map(items.map((item) => [String(item?.ann?.id || ""), item]));
   const stagedEdits = entries.filter((entry) => entry?.kind === "edit");
   const actualDiffs = Array.isArray(diffs) ? diffs.filter((diff) => diff?.file && diff?.unifiedDiff) : [];
   const impactFiles = actualDiffs.length
     ? actualDiffs.map((diff) => diff.file)
     : [...new Set((touchedFiles || []).filter(Boolean))];
   const validationSteps = getValidationSteps(entries);
-  const hasChangeData = annotationResponses.length || stagedEdits.length || rawSummary || impactFiles.length || validationSteps.length;
+  const hasChangeData = items.length || annotationResponses.length || stagedEdits.length || rawSummary || impactFiles.length || validationSteps.length;
   if (!hasChangeData) return "";
-
-  const compactChangeText = (value, limit = 96) => {
-    const full = String(value || "").replace(/\s+/g, " ").trim();
-    if (full.length <= limit) return { full, compact: full, truncated: false };
-    return { full, compact: `${full.slice(0, limit).trimEnd()}…`, truncated: true };
-  };
-
-  const changeItems = annotationResponses.length
-    ? annotationResponses.map((response) => {
-        const annotationId = String(response.annotation_id || "");
-        const item = itemById.get(annotationId);
-        const number = item?.number;
-        const ann = item?.ann;
-        const explanation = compactChangeText(response.explanation || response.status || "已处理");
-        const location = ann?.sourceFile
-          ? `${ann.sourceFile}${ann.sourceLineStart ? `:L${ann.sourceLineStart}${ann.sourceLineEnd && ann.sourceLineEnd !== ann.sourceLineStart ? `-${ann.sourceLineEnd}` : ""}` : ""}`
-          : "";
-        return `
-          <li class="ll-change-item">
-            <div class="ll-change-item-meta">
-              ${number ? `<button class="ll-change-ann-link" type="button" data-summary-ann-id="${escapeHtml(annotationId)}">批注 #${number}</button>` : ""}
-              ${
-                location
-                  ? `<button class="ll-change-location" type="button" data-batch-open-file="${escapeHtml(ann.sourceFile)}" data-line-start="${Number(ann.sourceLineStart) || 1}" data-line-end="${Number(ann.sourceLineEnd) || Number(ann.sourceLineStart) || 1}">${escapeHtml(location)}</button>`
-                  : ""
-              }
-            </div>
-            <p class="ll-change-item-text">${escapeHtml(explanation.compact)}</p>
-            ${
-              explanation.truncated
-                ? `<details class="ll-change-item-detail" data-batch-detail="annotation:${escapeHtml(annotationId)}"><summary>查看完整说明</summary><p>${escapeHtml(explanation.full)}</p></details>`
-                : ""
-            }
-          </li>
-        `;
-      }).join("")
-    : stagedEdits.map((entry) => {
-        const reason = compactChangeText(entry.reason || "已暂存源码修改");
-        return `
-          <li class="ll-change-item">
-            <div class="ll-change-item-meta">
-              <span class="ll-change-item-label">源码修改</span>
-              ${entry.file ? `<button class="ll-change-location" type="button" data-batch-open-file="${escapeHtml(entry.file)}">${escapeHtml(entry.file)}</button>` : ""}
-            </div>
-            <p class="ll-change-item-text">${escapeHtml(reason.compact)}</p>
-            ${reason.truncated ? `<details class="ll-change-item-detail" data-batch-detail="edit:${escapeHtml(entry.id)}"><summary>查看完整说明</summary><p>${escapeHtml(reason.full)}</p></details>` : ""}
-          </li>
-        `;
-      }).join("");
 
   const impactHtml = actualDiffs.length
     ? actualDiffs.map((diff) => `
@@ -1088,47 +1093,44 @@ function renderChangeSummaryHtml({ revision = null, entries = [], touchedFiles =
       `).join("")
     : impactFiles.map((file) => `<button class="ll-change-file" type="button" data-batch-open-file="${escapeHtml(file)}">${escapeHtml(file)}</button>`).join("");
 
-  const validationHtml = validationSteps.length
-    ? validationSteps.map((step) => {
-        const state = step.running ? "running" : step.ok === false ? "error" : "success";
-        const label = step.running ? "执行中" : step.ok === false ? "失败" : "成功";
-        return `
+  const validationItems = validationSteps.map((step) => {
+    const state = step.running ? "running" : step.ok === false ? "error" : "success";
+    const label = step.running ? "执行中" : step.ok === false ? "失败" : "成功";
+    const title = step.label || step.tool || "工具验证";
+    return {
+      preview: [label, title, step.summary].filter(Boolean).join(" · "),
+      html: `
           <div class="ll-change-validation is-${state}">
             ${executionStatusIconHtml(state, label)}
             <span class="ll-change-validation-main">
-              <span>${escapeHtml(step.label || step.tool || "工具验证")}</span>
+              <span>${escapeHtml(title)}</span>
               ${step.summary ? `<span class="ll-change-validation-result">${escapeHtml(step.summary)}</span>` : ""}
             </span>
             ${step.tool ? `<code>${escapeHtml(step.tool)}</code>` : ""}
           </div>
-        `;
-      }).join("")
-    : `<p class="ll-change-empty">未记录工具验证结果</p>`;
+      `,
+    };
+  });
 
   return `
-    <section class="ll-change-summary" aria-label="变更摘要">
-      <h3 class="ll-change-summary-title">变更摘要</h3>
+    <div class="ll-change-summary">
+      ${rawSummary ? renderChangeDisclosureHtml({
+        key: "summary", title: "简报", preview: rawSummary,
+        content: `<p class="ll-change-original">${escapeHtml(rawSummary)}</p>`,
+      }) : ""}
+      ${items.length
+        ? renderAppliedChangeItemsHtml(items, annotationResponses)
+        : renderUnlinkedChangeItemsHtml(annotationResponses, stagedEdits)}
       <div class="ll-change-group">
-        <h4>修改内容</h4>
-        ${changeItems ? `<ul class="ll-change-list">${changeItems}</ul>` : `<p class="ll-change-empty">暂无结构化修改条目</p>`}
-        ${
-          rawSummary
-            ? `<details class="ll-change-raw" data-batch-detail="summary">
-                <summary>查看完整原始修改说明</summary>
-                <p>${escapeHtml(rawSummary)}</p>
-              </details>`
-            : ""
-        }
-      </div>
-      <div class="ll-change-group">
-        <h4>影响范围</h4>
+        <h3 class="ll-change-group-title">影响范围</h3>
         ${impactHtml ? `<div class="ll-change-impact">${impactHtml}</div>` : `<p class="ll-change-empty">尚未产生文件变更记录</p>`}
       </div>
-      <div class="ll-change-group">
-        <h4>校验结果 <span>工具实际验证</span></h4>
-        <div class="ll-change-validations">${validationHtml}</div>
-      </div>
-    </section>
+      ${validationItems.length ? renderChangeDisclosureHtml({
+        key: "validation", title: "校验结果", caption: "工具实际验证",
+        preview: validationItems.slice(0, 3).map((item) => item.preview).join("\n"),
+        content: `<div class="ll-change-validations">${validationItems.map((item) => item.html).join("")}</div>`,
+      }) : `<div class="ll-change-group"><h3 class="ll-change-group-title">校验结果</h3><p class="ll-change-empty">未记录工具验证结果</p></div>`}
+    </div>
   `;
 }
 
@@ -1136,9 +1138,15 @@ function renderAiThinkingPanel({ scrollIntoView = false } = {}) {
   const st = aiThinkingState;
   const inApplied = annFilter === "applied";
   const showActiveBatch = inApplied && ["running", "error"].includes(st?.status);
+  const scrollTop = annotationsScroll.scrollTop;
   annotationsScroll.classList.toggle("has-thinking", !inApplied && Boolean(st));
   rememberBatchDetails(aiThinkingHost);
   aiThinkingHost.classList.toggle("is-applied-batch-host", showActiveBatch);
+  if (showActiveBatch && annotationsList.nextElementSibling === aiThinkingHost) {
+    annotationsList.before(aiThinkingHost);
+  } else if (!showActiveBatch && aiThinkingHost.nextElementSibling === annotationsList) {
+    annotationsList.after(aiThinkingHost);
+  }
   if (!st || (inApplied && !showActiveBatch)) {
     aiThinkingHost.hidden = true;
     aiThinkingHost.innerHTML = "";
@@ -1147,7 +1155,7 @@ function renderAiThinkingPanel({ scrollIntoView = false } = {}) {
   }
   const statusView = executionStatuses[st.status];
   const completedBatches = buildAppliedSendBatches(project?.annotations || [], project?.revisions || [])
-    .filter((batch) => !batch.isLegacy).length;
+    .filter((batch) => batch.sendNumber > 0).length;
   const executionNumber = completedBatches + 1;
   const budgetText = `轮次 ${Number(st.round) || 0} · 工具 ${Number(st.toolCalls) || 0}`;
   const touchedFiles = Array.isArray(st.touchedFiles) ? st.touchedFiles : [];
@@ -1167,7 +1175,6 @@ function renderAiThinkingPanel({ scrollIntoView = false } = {}) {
   aiThinkingHost.hidden = false;
   const wasBatchHeaderFocused = aiThinkingHost.contains(document.activeElement)
     && document.activeElement.matches(".ll-send-batch-head");
-  const scrollTop = annotationsScroll.scrollTop;
   aiThinkingHost.innerHTML = showActiveBatch
     ? renderBatchGroupHtml({
         batchId: st.batchId,
@@ -1184,7 +1191,7 @@ function renderAiThinkingPanel({ scrollIntoView = false } = {}) {
         defaultOpen: true,
       })
     : `
-    <details id="aiThinkingCard" class="ll-thinking-card is-${escapeHtml(st.status)}"${st.open ? " open" : ""}>
+    <details id="aiThinkingCard" class="ll-thinking-card is-${escapeHtml(st.status)}" data-batch-id="${escapeHtml(st.batchId)}"${st.open ? " open" : ""}>
       <summary class="ll-thinking-header">
         <span class="ll-thinking-header-left">
           <svg class="ll-thinking-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
@@ -1231,8 +1238,10 @@ function renderAiThinkingPanel({ scrollIntoView = false } = {}) {
   document.getElementById("dismissAiThinkingBtn")?.addEventListener("click", (e) => {
     e.preventDefault();
     e.stopPropagation();
+    appliedBatchOpenState.delete(st.batchId);
     aiThinkingState = null;
-    renderAiThinkingPanel();
+    if (inApplied) renderAnnotationsPanel();
+    else renderAiThinkingPanel();
   });
   aiThinkingHost.querySelectorAll("[data-batch-open-file]").forEach((btn) => {
     btn.addEventListener("click", (e) => {
@@ -1248,15 +1257,6 @@ function renderAiThinkingPanel({ scrollIntoView = false } = {}) {
       }
     });
   });
-  aiThinkingHost.querySelectorAll("[data-summary-ann-id]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const annotationId = btn.dataset.summaryAnnId;
-      if (annotationId) selectAnnotation(annotationId, { scrollPdf: true, scrollCard: true });
-    });
-  });
-
   if (scrollIntoView) {
     requestAnimationFrame(() => {
       aiThinkingHost.scrollIntoView({ behavior: "smooth", block: "nearest" });
@@ -1469,11 +1469,12 @@ function stopAiRevision() {
   aiAbortController.abort();
 }
 
-function renderAnnotationCardHtml({ ann, number }, { appliedView = false } = {}) {
+function renderAnnotationCardHtml({ ann, number }, { appliedView = false, fallbackExplanation = "" } = {}) {
   const sourceText = ann.sourceFile
     ? `${ann.sourceFile}${ann.sourceLineStart ? `:L${ann.sourceLineStart}${ann.sourceLineEnd && ann.sourceLineEnd !== ann.sourceLineStart ? `-${ann.sourceLineEnd}` : ""}` : ""}`
     : "";
   const isApplied = ann.status === "applied";
+  const explanation = ann.aiExplanation || fallbackExplanation;
   const recordKey = `${ann.id}:${ann.status || "pending"}`;
   const isRecordOpen = annRecordOpenState.has(recordKey) ? annRecordOpenState.get(recordKey) : !isApplied;
   const moreMenuHtml = `
@@ -1513,10 +1514,10 @@ function renderAnnotationCardHtml({ ann, number }, { appliedView = false } = {})
           : `<button class="ll-ann-comment" type="button" data-act="edit" title="编辑批注">${escapeHtml(ann.comment || "填写批注")}</button>`
       }
       ${
-        ann.aiExplanation
+        explanation
           ? `<details class="ll-ann-record" data-record-key="${escapeHtml(recordKey)}"${isRecordOpen ? " open" : ""}>
               <summary class="ll-ann-record-summary">${LUCIDE_ICONS.chevronRight}<span>修改记录</span></summary>
-              <div class="ll-ann-record-body">${escapeHtml(ann.aiExplanation)}</div>
+              <div class="ll-ann-record-body">${escapeHtml(explanation)}</div>
             </details>`
           : ""
       }
@@ -1556,30 +1557,23 @@ function buildAppliedSendBatches(allAnnotations, revisions) {
   const matchedAnnIds = new Set();
   const revBatches = [];
   for (const rev of sortedRevs) {
-    const meta = rev.agentMeta || {};
-    if (meta.source === "fixCompile" || rev.globalInstruction === "自动修复 LaTeX 编译错误") {
-      continue;
-    }
     const items = byRevId.get(rev.id) || [];
-    const hasThinking = Array.isArray(meta.thinkingSteps) && meta.thinkingSteps.length > 0;
-    const isGlobalRevise = !rev.rolledBack && (meta.source === "revise" || hasThinking);
-    if (!items.length && !isGlobalRevise) {
-      continue;
-    }
+    const isCompileFix = rev.agentMeta?.source === "fixCompile" || rev.globalInstruction === "自动修复 LaTeX 编译错误";
     items.forEach(({ ann }) => matchedAnnIds.add(ann.id));
     revBatches.push({
       batchId: `revision:${rev.id}`,
       revision: rev,
       items,
       isLegacy: false,
+      isCompileFix,
     });
   }
 
-  // Assign chronological send numbers: oldest = 1, newest (top) = N
-  const totalSends = revBatches.length;
-  revBatches.forEach((batch, idx) => {
-    batch.sendNumber = totalSends - idx;
-  });
+  // Keep one chronological sequence for revision batches, including rolled-back sends.
+  let sendNumber = revBatches.filter((batch) => !batch.isCompileFix).length;
+  for (const batch of revBatches) {
+    batch.sendNumber = batch.isCompileFix ? 0 : sendNumber--;
+  }
 
   const orphanItems = numberedApplied.filter(({ ann }) => !matchedAnnIds.has(ann.id));
   if (orphanItems.length) {
@@ -1709,10 +1703,6 @@ function renderBatchGroupHtml({ batchId, title, time, status, metadata, preview,
 }
 
 function renderAppliedBatchHtml(batch, defaultOpen) {
-  const cards = batch.items.length
-    ? `<div class="ll-send-batch-items">${batch.items.map((item) => renderAnnotationCardHtml(item, { appliedView: true })).join("")}</div>`
-    : "";
-
   const rev = batch.revision;
   const annotationCount = `${batch.items.length} 条批注`;
   if (batch.isLegacy) {
@@ -1721,7 +1711,7 @@ function renderAppliedBatchHtml(batch, defaultOpen) {
       title: "历史记录",
       status: { label: "已应用", icon: "success" },
       metadata: annotationCount,
-      body: cards,
+      body: `<div class="ll-change-summary">${renderAppliedChangeItemsHtml(batch.items)}</div>`,
       defaultOpen,
     });
   }
@@ -1729,10 +1719,13 @@ function renderAppliedBatchHtml(batch, defaultOpen) {
   const meta = rev.agentMeta || {};
   const steps = Array.isArray(meta.thinkingSteps) ? meta.thinkingSteps.filter(Boolean) : [];
   const diffs = Array.isArray(rev.diffs) ? rev.diffs : [];
-  const fileCount = Array.isArray(rev.diffs) ? `${new Set(diffs.map((diff) => diff.file).filter(Boolean)).size} 个文件` : "文件数未记录";
+  const modifiedFiles = new Set(diffs.map((diff) => diff?.file).filter(Boolean));
+  const fileCount = Array.isArray(rev.diffs) ? `${modifiedFiles.size} 个文件` : "文件数未记录";
   const touchedFiles = Array.isArray(meta.touchedFiles) ? meta.touchedFiles : [];
   const globalReq = String(rev.globalInstruction || "").trim();
-  const summary = renderChangeSummaryHtml({ revision: rev, entries: steps, touchedFiles, items: batch.items, diffs });
+  const summary = renderChangeSummaryHtml({
+    revision: rev, entries: steps, touchedFiles, items: batch.items, diffs, summary: rev.summary,
+  });
   const timeline = steps.filter((step) => step.kind !== "report").map((step, index) =>
     renderAiThinkingStepHtml({ ...step, id: `saved-${index}` })
   ).join("");
@@ -1740,14 +1733,20 @@ function renderAppliedBatchHtml(batch, defaultOpen) {
   const log = timeline
     ? renderBatchLogHtml(timeline, counters)
     : `<p class="ll-send-batch-log-empty">未记录执行日志</p>`;
+  const revisionId = escapeHtml(rev.id);
+  const actions = diffs.length || !rev.rolledBack ? `
+    <div class="ll-batch-revision-actions">
+      ${diffs.length ? `<button class="ll-ann-action-btn" type="button" data-open-main-diff="${revisionId}">${LUCIDE_ICONS.maximize}<span>查看完整 Diff</span></button>` : ""}
+      ${!rev.rolledBack ? `<button class="ll-ann-action-btn" type="button" data-rollback-id="${revisionId}" title="恢复到本次修改前的源码并重新编译">${LUCIDE_ICONS.rotateCcw}<span>回滚至此版本</span></button>` : ""}
+    </div>` : "";
   return renderBatchGroupHtml({
     batchId: batch.batchId,
-    title: `第 ${batch.sendNumber} 次修改`,
+    title: batch.isCompileFix ? "编译修复" : `第 ${batch.sendNumber} 次修改`,
     time: rev.createdAt,
     status: executionStatuses[rev.rolledBack ? "rolledBack" : "done"],
     metadata: `${annotationCount} · ${fileCount}`,
     preview: String(rev.summary || steps.findLast((step) => step.kind === "report")?.summary || "").trim(),
-    body: `${summary}${globalReq ? `<p class="ll-send-batch-global">全局要求：${escapeHtml(globalReq)}</p>` : ""}${cards}${log}`,
+    body: `${actions}${summary}${globalReq ? `<p class="ll-send-batch-global">全局要求：${escapeHtml(globalReq)}</p>` : ""}${log}`,
     defaultOpen,
   });
 }
@@ -1762,6 +1761,30 @@ function renderBatchLogHtml(timeline, counters, open = false) {
       <ol class="ll-thinking-steps" aria-label="执行日志">${timeline}</ol>
     </details>`;
 }
+
+annotationsList.addEventListener("click", (event) => {
+  const button = event.target.closest("button[data-open-main-diff], button[data-rollback-id]");
+  if (!button) return;
+  const revisionId = button.dataset.openMainDiff || button.dataset.rollbackId;
+  const rev = project?.revisions?.find((revision) => revision.id === revisionId);
+  if (!rev) return;
+
+  if (button.dataset.rollbackId) {
+    if (!rev.rolledBack) executeRollback(rev.id, button);
+    return;
+  }
+
+  const diffs = Array.isArray(rev.diffs) ? rev.diffs : [];
+  if (!diffs.length) return;
+  openMainDiffViewer({
+    title: button.closest(".ll-send-batch")?.getAttribute("aria-label"),
+    meta: `${formatTime(rev.createdAt)} · ${diffs.length} 个文件`,
+    summary: rev.summary,
+    diffs,
+    revisionId: rev.id,
+    canRollback: !rev.rolledBack,
+  });
+});
 
 function renderAnnotationsPanel() {
   const scrollTop = annotationsScroll.scrollTop;
@@ -1821,14 +1844,6 @@ function renderAnnotationsPanel() {
             lineEnd: Number(btn.dataset.lineEnd) || Number(btn.dataset.lineStart) || 1,
           });
         }
-      });
-    });
-    annotationsList.querySelectorAll("[data-summary-ann-id]").forEach((btn) => {
-      btn.addEventListener("click", (e) => {
-        e.preventDefault();
-        e.stopPropagation();
-        const annotationId = btn.dataset.summaryAnnId;
-        if (annotationId) selectAnnotation(annotationId, { scrollPdf: true, scrollCard: true });
       });
     });
   } else {
@@ -2429,8 +2444,8 @@ function renderMainDiffViewer() {
         (d, idx) => `
         <button class="ll-main-diff-tab ${idx === safeIdx ? "active" : ""}" type="button" role="tab" aria-selected="${idx === safeIdx}" data-main-diff-tab="${idx}">
           <span>${escapeHtml(d.file)}</span>
-          <span class="ll-history-stat-add">+${d.addedLines || 0}</span>
-          <span class="ll-history-stat-del">-${d.removedLines || 0}</span>
+          <span class="ll-diff-stat-add">+${d.addedLines || 0}</span>
+          <span class="ll-diff-stat-del">-${d.removedLines || 0}</span>
         </button>
       `
       )
@@ -2453,8 +2468,8 @@ function renderMainDiffViewer() {
         <div class="ll-main-diff-card-head">
           <span>${escapeHtml(activeDiff.file)}</span>
           <span class="ll-diff-file-right">
-            <span class="ll-history-stat-add">+${activeDiff.addedLines || 0}</span>
-            <span class="ll-history-stat-del">-${activeDiff.removedLines || 0}</span>
+            <span class="ll-diff-stat-add">+${activeDiff.addedLines || 0}</span>
+            <span class="ll-diff-stat-del">-${activeDiff.removedLines || 0}</span>
           </span>
         </div>
         ${renderGitHubDiffTableHtml(activeDiff.unifiedDiff)}
@@ -2489,16 +2504,14 @@ mainDiffOpenSourceBtn?.addEventListener("click", () => {
 });
 
 mainDiffRollbackBtn?.addEventListener("click", async () => {
-  if (!activeMainDiffState?.revisionId) return;
-  const ok = await executeRollback(activeMainDiffState.revisionId, mainDiffRollbackBtn);
-  if (ok) {
-    closeMainDiffViewer();
-  }
+  if (!activeMainDiffState?.revisionId || !activeMainDiffState.canRollback) return;
+  await executeRollback(activeMainDiffState.revisionId, mainDiffRollbackBtn);
 });
 
-// === Revision History & Rollback ===
+// === Revision Rollback ===
 async function executeRollback(revisionId, triggerBtn = null) {
-  if (!window.confirm("确定恢复到此次修改之前的源码状态并重新编译吗？")) return false;
+  if (isRollingBack || !window.confirm("确定恢复到此次修改之前的源码状态并重新编译吗？")) return;
+  isRollingBack = true;
   if (triggerBtn) triggerBtn.disabled = true;
   try {
     await apiFetch("/api/project/revision/rollback", {
@@ -2506,336 +2519,15 @@ async function executeRollback(revisionId, triggerBtn = null) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ id: projectId, revisionId, recompile: true }),
     });
+    if (activeMainDiffState?.revisionId === revisionId) closeMainDiffViewer();
     showToast("已回滚源码并重新编译 PDF");
     await loadProject({ reloadPdf: true, keepScroll: true });
-    return true;
   } catch (err) {
-    if (triggerBtn) triggerBtn.disabled = false;
     showToast(err.message, { error: true });
-    return false;
+  } finally {
+    isRollingBack = false;
+    if (triggerBtn) triggerBtn.disabled = false;
   }
-}
-
-function resolveRevisionMarkers(revs) {
-  if (!revs.length) return { latestRevId: "", currentRevId: "" };
-  const latestRevId = revs[0].id || "";
-
-  let latestRollback = null;
-  let latestRollbackIndex = -1;
-  revs.forEach((rev, idx) => {
-    if (!rev.rolledBack) return;
-    const ts = rev.rolledBackAt || "";
-    if (!latestRollback || (ts && ts > (latestRollback.rolledBackAt || ""))) {
-      latestRollback = rev;
-      latestRollbackIndex = idx;
-    }
-  });
-
-  if (!latestRollback) {
-    return { latestRevId, currentRevId: latestRevId };
-  }
-
-  const latestCreatedAt = revs[0].createdAt || "";
-  const latestRollbackAt = latestRollback.rolledBackAt || "";
-  if (!revs[0].rolledBack && latestRollbackAt && latestCreatedAt > latestRollbackAt) {
-    return { latestRevId, currentRevId: latestRevId };
-  }
-
-  const restoredBaseline = revs.slice(latestRollbackIndex + 1).find((rev) => !rev.rolledBack);
-  return { latestRevId, currentRevId: restoredBaseline?.id || "" };
-}
-
-function formatHistoryDateGroup(isoStr) {
-  const pad = (n) => String(n).padStart(2, "0");
-  const d = isoStr ? new Date(isoStr) : null;
-  if (!d || Number.isNaN(d.getTime())) {
-    return { key: "unknown", label: "未知日期" };
-  }
-  const key = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
-  const now = new Date();
-  const todayKey = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
-  const yesterday = new Date(now.getFullYear(), now.getMonth(), now.getDate() - 1);
-  const yesterdayKey = `${yesterday.getFullYear()}-${pad(yesterday.getMonth() + 1)}-${pad(yesterday.getDate())}`;
-  if (key === todayKey) return { key, label: `今天 · ${key}` };
-  if (key === yesterdayKey) return { key, label: `昨天 · ${key}` };
-  return { key, label: key };
-}
-
-function formatTimeHM(isoStr) {
-  if (!isoStr) return "—";
-  const d = new Date(isoStr);
-  if (Number.isNaN(d.getTime())) return "—";
-  const pad = (n) => String(n).padStart(2, "0");
-  return `${pad(d.getHours())}:${pad(d.getMinutes())}`;
-}
-
-function formatRevisionCommitText(rev) {
-  const raw = String(rev.summary || "").replace(/\s+/g, " ").trim();
-  const diffs = rev.diffs || [];
-  if (!raw) {
-    const fallbackFile = diffs[0]?.file || "源码";
-    return {
-      title: diffs.length > 1 ? `更新 ${fallbackFile} 等 ${diffs.length} 个文件` : `更新 ${fallbackFile}`,
-      brief: "",
-      full: "",
-      hasExtra: Boolean((rev.globalInstruction || "").trim() || (rev.annotationResponses || []).some((r) => r?.explanation)),
-      responses: [],
-    };
-  }
-
-  const splitMatch = raw.match(/^(.{6,72}?)[：:。；;]\s*(.+)$/);
-  let title = raw;
-  let brief = "";
-  if (splitMatch) {
-    title = splitMatch[1].trim();
-    brief = splitMatch[2].trim();
-  } else if (raw.length > 56) {
-    let cut = raw.slice(0, 54);
-    if (/[A-Za-z0-9]$/.test(cut) && /^[A-Za-z0-9]/.test(raw.slice(54))) {
-      cut = cut.replace(/[A-Za-z0-9]+$/, "");
-    }
-    title = `${cut.trim()}…`;
-    brief = raw;
-  }
-
-  const responses = Array.isArray(rev.annotationResponses)
-    ? rev.annotationResponses.filter((r) => r && (r.explanation || "").trim())
-    : [];
-  const hasExtra = Boolean(
-    brief.length > 72 ||
-    title !== raw ||
-    (rev.globalInstruction || "").trim() ||
-    responses.length > 0
-  );
-
-  return { title, brief, full: raw, hasExtra, responses };
-}
-
-function renderHistoryTab() {
-  const revs = project?.revisions || [];
-  if (!revs.length) {
-    historyScroll.innerHTML = `
-      <div class="ll-empty-state">
-        <div class="ll-empty-icon" aria-hidden="true">${LUCIDE_ICONS.history}</div>
-        <p class="ll-empty-title">暂无修改历史</p>
-        <p class="ll-empty-desc">应用修改前会自动保存快照，支持对比 Diff 与回滚</p>
-      </div>
-    `;
-    return;
-  }
-
-  const { latestRevId, currentRevId } = resolveRevisionMarkers(revs);
-
-  // Group revisions by natural calendar date preserving chronological order
-  const groups = [];
-  const groupMap = new Map();
-  revs.forEach((rev) => {
-    const { key, label } = formatHistoryDateGroup(rev.createdAt);
-    let group = groupMap.get(key);
-    if (!group) {
-      group = { key, label, items: [] };
-      groupMap.set(key, group);
-      groups.push(group);
-    }
-    group.items.push(rev);
-  });
-
-  historyScroll.innerHTML = groups
-    .map(
-      (group) => `
-      <section class="ll-history-date-group" aria-label="${escapeHtml(group.label)}">
-        <header class="ll-history-date-header">
-          <span>${escapeHtml(group.label)}</span>
-          <span class="ll-history-date-count">${group.items.length} 条记录</span>
-        </header>
-        ${group.items
-          .map((rev) => {
-            const isLatest = rev.id === latestRevId;
-            const isCurrent = rev.id === currentRevId;
-            const isRolledBack = Boolean(rev.rolledBack);
-            const diffs = rev.diffs || [];
-            const annCount = (rev.annotationIds || []).length;
-            const totalAdd = diffs.reduce((acc, d) => acc + (Number(d.addedLines) || 0), 0);
-            const totalDel = diffs.reduce((acc, d) => acc + (Number(d.removedLines) || 0), 0);
-            const commit = formatRevisionCommitText(rev);
-            const isExpanded = historySummaryExpandedState.has(rev.id);
-
-            const statusParts = [];
-            if (isCurrent) {
-              statusParts.push(`<span class="ll-history-state is-current"><span class="ll-history-state-dot" aria-hidden="true"></span><span>当前版本</span></span>`);
-            }
-            if (isLatest) {
-              statusParts.push(`<span class="ll-history-state is-latest">最新记录</span>`);
-            }
-            if (isRolledBack) {
-              statusParts.push(`<span class="ll-history-state is-rolled-back">${LUCIDE_ICONS.rotateCcw}<span>已回滚</span></span>`);
-            }
-
-            const metaItems = [
-              ...statusParts,
-              `<span>${annCount} 条批注</span>`,
-              `<span>${diffs.length} 个文件</span>`,
-              `<span class="ll-history-stat-add">+${totalAdd}</span> <span class="ll-history-stat-del">-${totalDel}</span>`,
-            ];
-
-            const extraDetailsHtml = isExpanded
-              ? `
-                ${commit.full ? `<p class="ll-history-summary">${escapeHtml(commit.full)}</p>` : ""}
-                ${
-                  (rev.globalInstruction || "").trim() || (commit.responses && commit.responses.length)
-                    ? `
-                      <div class="ll-history-extra-details">
-                        ${
-                          (rev.globalInstruction || "").trim()
-                            ? `<div><span class="ll-history-extra-label">全局要求：</span>${escapeHtml(rev.globalInstruction.trim())}</div>`
-                            : ""
-                        }
-                        ${
-                          commit.responses && commit.responses.length
-                            ? `
-                              <div>
-                                <span class="ll-history-extra-label">批注处理明细：</span>
-                                <ul class="ll-history-extra-list">
-                                  ${commit.responses.map((r) => `<li>${escapeHtml(r.explanation)}</li>`).join("")}
-                                </ul>
-                              </div>
-                            `
-                            : ""
-                        }
-                      </div>
-                    `
-                    : ""
-                }
-              `
-              : commit.brief
-                ? `<p class="ll-history-summary is-clamped">${escapeHtml(commit.brief)}</p>`
-                : "";
-
-            return `
-              <article class="ll-history-item ${isCurrent ? "is-current" : ""} ${isRolledBack ? "is-rolled-back" : ""}" data-rev-id="${escapeHtml(rev.id)}">
-                <div class="ll-history-top">
-                  <h3 class="ll-history-title" title="${escapeHtml(commit.full || commit.title)}">${escapeHtml(commit.title)}</h3>
-                  <time class="ll-history-time" datetime="${escapeHtml(rev.createdAt || "")}" title="${escapeHtml(formatTime(rev.createdAt))}">${escapeHtml(formatTimeHM(rev.createdAt))}</time>
-                </div>
-                <div class="ll-history-meta-row">
-                  ${metaItems.join('<span class="ll-ann-meta-sep" aria-hidden="true">·</span>')}
-                </div>
-                ${
-                  extraDetailsHtml || commit.hasExtra
-                    ? `
-                      <div class="ll-history-summary-block">
-                        ${extraDetailsHtml}
-                        ${
-                          commit.hasExtra
-                            ? `<button class="ll-history-expand-btn" type="button" data-toggle-summary="${escapeHtml(rev.id)}" aria-expanded="${isExpanded}">${isExpanded ? "收起完整说明" : "展开完整说明"}</button>`
-                            : ""
-                        }
-                      </div>
-                    `
-                    : ""
-                }
-                ${
-                  diffs.length
-                    ? `
-                      <div class="ll-history-files">
-                        ${diffs
-                          .map((d, dIdx) => {
-                            const diffKey = `${rev.id}:${dIdx}`;
-                            const isDiffOpen = historyDiffOpenState.get(diffKey) === true;
-                            return `
-                              <details class="ll-diff-file" data-diff-key="${escapeHtml(diffKey)}"${isDiffOpen ? " open" : ""}>
-                                <summary class="ll-diff-file-summary">
-                                  <span class="ll-diff-file-left">
-                                    ${LUCIDE_ICONS.diffChevron}
-                                    ${LUCIDE_ICONS.fileCode}
-                                    <span class="ll-diff-file-name" title="${escapeHtml(d.file)}">${escapeHtml(d.file)}</span>
-                                  </span>
-                                  <span class="ll-diff-file-right">
-                                    <span class="ll-history-stat-add">+${d.addedLines || 0}</span>
-                                    <span class="ll-history-stat-del">-${d.removedLines || 0}</span>
-                                    <button class="ll-diff-file-open-btn" type="button" data-open-main-diff="${escapeHtml(rev.id)}" data-diff-index="${dIdx}" title="在主区域查看完整 Diff" aria-label="在主区域查看完整 Diff">${LUCIDE_ICONS.maximize}</button>
-                                  </span>
-                                </summary>
-                                ${renderGitHubDiffTableHtml(d.unifiedDiff)}
-                              </details>
-                            `;
-                          })
-                          .join("")}
-                      </div>
-                    `
-                    : ""
-                }
-                ${
-                  diffs.length || !isRolledBack
-                    ? `
-                      <div class="ll-history-actions">
-                        ${
-                          diffs.length
-                            ? `<button class="ll-ann-action-btn" type="button" data-open-main-diff="${escapeHtml(rev.id)}" data-diff-index="0">${LUCIDE_ICONS.maximize}<span>查看完整 Diff</span></button>`
-                            : ""
-                        }
-                        ${
-                          !isRolledBack
-                            ? `<button class="ll-ann-action-btn" type="button" data-rollback-id="${escapeHtml(rev.id)}">${LUCIDE_ICONS.rotateCcw}<span>回滚至此版本</span></button>`
-                            : ""
-                        }
-                      </div>
-                    `
-                    : ""
-                }
-              </article>
-            `;
-          })
-          .join("")}
-      </section>
-    `
-    )
-    .join("");
-
-  const revById = new Map(revs.map((r) => [r.id, r]));
-
-  historyScroll.querySelectorAll("[data-toggle-summary]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.toggleSummary;
-      if (historySummaryExpandedState.has(id)) {
-        historySummaryExpandedState.delete(id);
-      } else {
-        historySummaryExpandedState.add(id);
-      }
-      renderHistoryTab();
-    });
-  });
-
-  historyScroll.querySelectorAll(".ll-diff-file[data-diff-key]").forEach((details) => {
-    details.addEventListener("toggle", () => {
-      historyDiffOpenState.set(details.dataset.diffKey, details.open);
-    });
-  });
-
-  historyScroll.querySelectorAll("[data-open-main-diff]").forEach((btn) => {
-    btn.addEventListener("click", (e) => {
-      e.preventDefault();
-      e.stopPropagation();
-      const rev = revById.get(btn.dataset.openMainDiff);
-      if (!rev) return;
-      const commit = formatRevisionCommitText(rev);
-      openMainDiffViewer({
-        title: commit.title,
-        meta: `${formatTime(rev.createdAt)} · ${(rev.diffs || []).length} 个文件`,
-        summary: commit.full || "",
-        diffs: rev.diffs || [],
-        revisionId: rev.id,
-        canRollback: !rev.rolledBack,
-        activeFileIndex: Number(btn.dataset.diffIndex) || 0,
-      });
-    });
-  });
-
-  historyScroll.querySelectorAll("[data-rollback-id]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      executeRollback(btn.dataset.rollbackId, btn);
-    });
-  });
 }
 
 // === Toolbar Controls & Shortcuts ===
