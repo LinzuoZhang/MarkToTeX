@@ -3053,124 +3053,209 @@
   background: #fff;
 }
 .ll-send-batch-bar {
-  display: flex;
-  align-items: stretch;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  row-gap: 4px;
+  column-gap: 8px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--ll-border);
   background: #F6F7F9;
+  cursor: pointer;
+  transition: background-color 80ms ease;
+}
+.ll-send-batch-bar:hover:not(:has(.ll-batch-header-actions:hover)) {
+  background: #EFF1F4;
 }
 .ll-send-batch-head {
-  flex: 1 1 auto;
+  grid-column: 1;
+  grid-row: 1;
   min-width: 0;
+  min-height: 24px;
   display: flex;
-  align-items: flex-start;
-  gap: 6px;
-  padding: 7px 12px;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  padding: 0;
   border: 0;
-  border-radius: 0;
+  border-radius: 4px;
   background: transparent;
+  box-shadow: none;
   color: var(--ll-ink);
   font: inherit;
-  line-height: 1.6;
+  font-weight: 400;
+  line-height: 1.4;
   text-align: left;
   cursor: pointer;
 }
-.ll-send-batch-head:hover {
-  background: var(--ll-border);
+.ll-send-batch-head:hover:not(:disabled) {
+  box-shadow: none;
 }
 .latex-workspace-page :is(.ll-send-batch-head, .ll-batch-actions button):focus-visible {
   outline: 2px solid var(--ll-primary);
-  outline-offset: -2px;
+  outline-offset: 2px;
 }
 .ll-send-batch-chevron {
   display: inline-flex;
   align-items: center;
-  height: 21px;
+  justify-content: center;
+  flex: 0 0 14px;
+  width: 14px;
+  height: 20px;
   color: var(--ll-ink-muted);
 }
 .ll-send-batch-head[aria-expanded="false"] .ll-send-batch-chevron svg:last-child,
 .ll-send-batch-head[aria-expanded="true"] .ll-send-batch-chevron svg:first-child {
   display: none;
 }
-.ll-send-batch-heading {
-  flex: 1;
-  min-width: 0;
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 2px 12px;
-}
 .ll-send-batch-head-left {
+  min-width: 0;
   display: inline-flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 8px;
+  gap: 2px 8px;
 }
 .ll-send-batch-title {
   font-size: 13px;
   font-weight: 500;
+  color: var(--ll-ink);
   font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
-.ll-send-batch-status,
-.ll-send-batch-meta {
+.ll-send-batch-status {
   display: inline-flex;
   align-items: center;
-  flex-wrap: wrap;
-  gap: 0 6px;
+  gap: 3px;
   color: var(--ll-ink-muted);
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
+  font-size: 12px;
+  line-height: 1.4;
   white-space: nowrap;
 }
 .ll-send-batch-status.is-success { color: var(--ll-status-ok); }
 .ll-send-batch-status.is-error { color: var(--ll-status-err); }
 .ll-send-batch-status > span {
   display: inline-flex;
+  align-items: center;
 }
-.ll-send-batch-meta time {
-  font-family: var(--note-mono);
+.ll-send-batch-subrow {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding-left: 22px;
+  padding-right: 4px;
+  min-width: 0;
 }
-.ll-send-batch-preview {
-  margin: 0;
-  padding: 3px 12px 5px 32px;
-  font-size: 12px;
-  color: var(--ll-ink-secondary);
-  line-height: 1.6;
-  overflow: hidden;
-  text-overflow: ellipsis;
+.ll-send-batch-time,
+.ll-send-batch-meta {
+  color: var(--ll-ink-muted);
+  font-size: 11.5px;
+  line-height: 1.4;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
 }
+.ll-send-batch-meta {
+  margin-left: auto;
+}
+.ll-send-batch-tooltip {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  top: calc(100% + 4px);
+  z-index: 25;
+  padding: 8px 10px;
+  border: 1px solid var(--ll-border-strong);
+  border-radius: 8px;
+  background: var(--ll-bg);
+  color: var(--ll-ink-secondary);
+  font-size: 12px;
+  line-height: 1.55;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  box-shadow: 0 6px 18px rgba(15, 23, 42, 0.1);
+  pointer-events: none;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(-2px);
+  transition: opacity 120ms ease, transform 120ms ease, visibility 0s linear 120ms;
+}
+.ll-send-batch-tooltip.open-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+  transform: translateY(2px);
+}
+.ll-send-batch-bar:hover:not(:has(.ll-batch-header-actions:hover)):not(:has(.ll-ann-more-btn[aria-expanded="true"])) .ll-send-batch-tooltip {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition: opacity 140ms ease 180ms, transform 140ms ease 180ms, visibility 0s linear 180ms;
+}
 .ll-batch-header-actions {
-  display: flex;
-  flex: 0 0 auto;
+  grid-column: 2;
+  grid-row: 1;
+  display: inline-flex;
   align-items: center;
-  gap: 4px;
-  padding-right: 12px;
+  gap: 6px;
+  cursor: default;
+}
+.ll-batch-action-divider {
+  width: 1px;
+  height: 13px;
+  flex: 0 0 1px;
+  background: #D5D9DF;
 }
 .ll-batch-header-actions :is(.ll-ann-action-btn, .ll-ann-more-btn, .ll-ann-menu-item) {
   min-height: 24px;
   border: 0;
-  border-radius: 4px;
+  border-radius: 5px;
   background: transparent;
   font-size: 12px;
   box-shadow: none;
 }
-.ll-batch-header-actions :is(.ll-ann-action-btn, .ll-ann-more-btn, .ll-ann-menu-item):hover:not(:disabled) {
+.ll-batch-header-actions .ll-ann-action-btn {
+  height: 24px;
+  padding: 0 6px;
+  gap: 5px;
+  color: var(--ll-ink-secondary);
+}
+.ll-batch-header-actions :is(.ll-ann-action-btn, .ll-ann-more-btn):hover:not(:disabled) {
   background: var(--ll-border);
-}
-.ll-batch-header-actions .ll-ann-more-btn[aria-expanded="true"]:not(:hover) {
-  background: transparent;
-}
-.ll-batch-header-actions .ll-ann-more-menu {
-  border-radius: 4px;
+  color: var(--ll-ink);
+  box-shadow: none;
 }
 .ll-batch-header-actions .ll-ann-more-btn {
   width: 24px;
+  height: 24px;
+  color: var(--ll-ink-secondary);
+}
+.ll-batch-header-actions .ll-ann-more-btn[aria-expanded="true"] {
+  background: var(--ll-border);
+  color: var(--ll-ink);
 }
 .ll-batch-header-actions .ll-ann-more-btn:disabled {
   opacity: 0.45;
   cursor: not-allowed;
+}
+.ll-batch-header-actions .ll-ann-more-menu {
+  min-width: max-content;
+  padding: 4px;
+  border: 1px solid var(--ll-border-strong);
+  border-radius: 8px;
+  background: var(--ll-bg);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+}
+.ll-batch-header-actions .ll-ann-menu-item {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 6px;
+  color: var(--ll-ink);
+}
+.ll-batch-header-actions .ll-ann-menu-item:hover:not(:disabled) {
+  background: var(--ll-bg-hover);
+  box-shadow: none;
 }
 .ll-send-batch-body > .ll-change-summary {
   padding-inline: 12px;

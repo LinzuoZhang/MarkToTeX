@@ -20,7 +20,7 @@ MarkToTeX 是一款本地优先的 LaTeX 论文审校工作台。它将 PDF 批�
 
 应用示例补丁后，可在「批注与修改 → 已应用」中展开对应批次、查看修订说明和完整 Diff，或回滚该批次。
 
-![示例补丁的红绿增删对比（旧版界面）](assets/screenshots/03-revision-diff.png)
+![示例补丁的红绿增删对比和右侧已应用批次详情](assets/screenshots/03-revision-diff.png)
 
 ## 核心工作流
 
