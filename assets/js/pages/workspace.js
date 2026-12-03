@@ -71,7 +71,6 @@ const mainDiffViewer = document.getElementById("mainDiffViewer");
 const mainDiffTitle = document.getElementById("mainDiffTitle");
 const mainDiffMeta = document.getElementById("mainDiffMeta");
 const mainDiffOpenSourceBtn = document.getElementById("mainDiffOpenSourceBtn");
-const mainDiffRollbackBtn = document.getElementById("mainDiffRollbackBtn");
 const mainDiffCloseBtn = document.getElementById("mainDiffCloseBtn");
 const mainDiffFileTabs = document.getElementById("mainDiffFileTabs");
 const mainDiffBody = document.getElementById("mainDiffBody");
@@ -128,6 +127,7 @@ const LUCIDE_ICONS = {
   diffChevron: '<svg class="ll-diff-file-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>',
   fileCode: '<svg class="ll-diff-file-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/><path d="m10 13-2 2 2 2"/><path d="m14 17 2-2-2-2"/></svg>',
   maximize: '<svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" x2="14" y1="3" y2="10"/><line x1="3" x2="10" y1="21" y2="14"/></svg>',
+  gitCompare: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M13 6h3a2 2 0 0 1 2 2v7M11 18H8a2 2 0 0 1-2-2V9m9 0-3-3 3-3M9 15l3 3-3 3"/></svg>',
   locate: '<svg viewBox="0 0 24 24" aria-hidden="true"><line x1="2" x2="5" y1="12" y2="12"/><line x1="19" x2="22" y1="12" y2="12"/><line x1="12" x2="12" y1="2" y2="5"/><line x1="12" x2="12" y1="19" y2="22"/><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg>',
   pencil: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>',
   rotateCcw: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>',
@@ -145,6 +145,19 @@ function closeAllAnnotationMenus() {
   });
 }
 
+function toggleAnnotationMenu(button) {
+  const menu = button.closest(".ll-ann-more")?.querySelector(".ll-ann-more-menu");
+  if (!menu) return;
+  const willOpen = menu.hidden;
+  closeAllAnnotationMenus();
+  if (!willOpen) return;
+  menu.hidden = false;
+  button.setAttribute("aria-expanded", "true");
+  if (menu.getBoundingClientRect().bottom > annotationsScroll.getBoundingClientRect().bottom - 4) {
+    menu.classList.add("open-up");
+  }
+}
+
 document.addEventListener("click", (event) => {
   if (!event.target.closest(".ll-ann-more")) {
     closeAllAnnotationMenus();
@@ -153,7 +166,12 @@ document.addEventListener("click", (event) => {
 
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") {
+    const revisionMenuButton = annotationsList.querySelector('[data-batch-more][aria-expanded="true"]');
     closeAllAnnotationMenus();
+    if (revisionMenuButton) {
+      revisionMenuButton.focus({ preventScroll: true });
+      return;
+    }
     if (mainDiffViewer && !mainDiffViewer.hidden) {
       closeMainDiffViewer();
     }
@@ -1112,12 +1130,14 @@ function renderChangeSummaryHtml({ revision = null, entries = [], touchedFiles =
     };
   });
 
+  const brief = rawSummary ? renderChangeDisclosureHtml({
+    key: "summary", title: "简报", preview: rawSummary,
+    content: `<p class="ll-change-original">${escapeHtml(rawSummary)}</p>`,
+  }) : "";
+
   return `
     <div class="ll-change-summary">
-      ${rawSummary ? renderChangeDisclosureHtml({
-        key: "summary", title: "简报", preview: rawSummary,
-        content: `<p class="ll-change-original">${escapeHtml(rawSummary)}</p>`,
-      }) : ""}
+      ${brief}
       ${items.length
         ? renderAppliedChangeItemsHtml(items, annotationResponses)
         : renderUnlinkedChangeItemsHtml(annotationResponses, stagedEdits)}
@@ -1588,6 +1608,24 @@ function buildAppliedSendBatches(allAnnotations, revisions) {
   return revBatches;
 }
 
+function resolveCurrentRevisionId(revisions) {
+  const ordered = [...revisions].sort((a, b) =>
+    String(b.createdAt || "").localeCompare(String(a.createdAt || ""))
+  );
+  const latestApplied = ordered.find((rev) => !rev.rolledBack);
+  const latestRollback = ordered.reduce((latest, rev) => {
+    if (rev.rolledBack && (!latest || (rev.rolledBackAt || "") > (latest.rolledBackAt || ""))) return rev;
+    return latest;
+  }, null);
+  if (!latestRollback) return latestApplied?.id || "";
+  if (latestRollback.rolledBackAt && latestApplied?.createdAt > latestRollback.rolledBackAt) {
+    return latestApplied.id;
+  }
+  // A rollback restores the snapshot before its target revision.
+  const targetIndex = ordered.indexOf(latestRollback);
+  return ordered.slice(targetIndex + 1).find((rev) => !rev.rolledBack)?.id || "";
+}
+
 function readAppliedBatchOpenState() {
   try {
     const stored = JSON.parse(localStorage.getItem(batchStorageKey) || "{}");
@@ -1635,6 +1673,7 @@ annotationsScroll.addEventListener("click", (event) => {
   const header = event.target.closest(".ll-send-batch-head");
   if (!header) return;
   const batch = header.closest("[data-batch-id]");
+  closeAllAnnotationMenus();
   setBatchExpanded(batch, !isBatchExpanded(batch));
   persistAppliedBatchOpenState();
   updateBatchActions();
@@ -1644,6 +1683,7 @@ appliedBatchActions.addEventListener("click", (event) => {
   const action = event.target.closest("[data-batch-action]");
   if (!action || action.getAttribute("aria-disabled") === "true") return;
   const open = action.dataset.batchAction === "expand";
+  closeAllAnnotationMenus();
   const batches = [...getVisibleBatches()];
   const viewportTop = annotationsScroll.getBoundingClientRect().top;
   const anchor = batches.find((batch) => batch.getBoundingClientRect().bottom > viewportTop);
@@ -1676,33 +1716,53 @@ function restoreBatchDetails(host) {
   });
 }
 
-function renderBatchGroupHtml({ batchId, title, time, status, metadata, preview, body, defaultOpen }) {
+function renderBatchGroupHtml({ batchId, title, time, status, metadata, preview, body, defaultOpen, actions = "" }) {
   const open = appliedBatchOpenState.get(batchId) ?? defaultOpen;
   const bodyId = `ll-batch-body-${encodeURIComponent(batchId)}`;
   return `
     <section class="ll-send-batch" data-batch-id="${escapeHtml(batchId)}" aria-label="${escapeHtml(title)}">
-      <button class="ll-send-batch-head" type="button" aria-expanded="${open}" aria-controls="${bodyId}">
-        <span class="ll-send-batch-chevron">${LUCIDE_ICONS.chevronRight}${LUCIDE_ICONS.chevronDown}</span>
-        <span class="ll-send-batch-heading">
-          <span class="ll-send-batch-head-left">
-            <span class="ll-send-batch-title">${escapeHtml(title)}</span>
-            <span class="ll-send-batch-status is-${status.icon}">
-              <span aria-hidden="true">${executionStatusIconHtml(status.icon)}</span>${status.label}
+      <header class="ll-send-batch-bar">
+        <button class="ll-send-batch-head" type="button" aria-expanded="${open}" aria-controls="${bodyId}">
+          <span class="ll-send-batch-chevron">${LUCIDE_ICONS.chevronRight}${LUCIDE_ICONS.chevronDown}</span>
+          <span class="ll-send-batch-heading">
+            <span class="ll-send-batch-head-left">
+              <span class="ll-send-batch-title">${escapeHtml(title)}</span>
+              <span class="ll-send-batch-status is-${status.icon}">
+                <span aria-hidden="true">${executionStatusIconHtml(status.icon)}</span>${status.label}
+              </span>
+            </span>
+            <span class="ll-send-batch-meta">
+              ${time ? `<time datetime="${escapeHtml(time)}">${escapeHtml(formatTime(time))}</time>` : ""}
+              <span>${escapeHtml(metadata)}</span>
             </span>
           </span>
-          <span class="ll-send-batch-meta">
-            ${time ? `<time datetime="${escapeHtml(time)}">${escapeHtml(formatTime(time))}</time>` : ""}
-            <span>${escapeHtml(metadata)}</span>
-          </span>
-        </span>
-      </button>
+        </button>
+        ${actions}
+      </header>
       ${preview ? `<p class="ll-send-batch-preview"${open ? " hidden" : ""}>${escapeHtml(preview)}</p>` : ""}
       <div id="${bodyId}" class="ll-send-batch-body"${open ? "" : " hidden"}>${body}</div>
     </section>
   `;
 }
 
-function renderAppliedBatchHtml(batch, defaultOpen) {
+function renderBatchHeaderActionsHtml(rev, diffs, canRollback) {
+  if (!diffs.length && !canRollback) return "";
+  const revisionId = escapeHtml(rev.id);
+  const menuId = `ll-batch-menu-${encodeURIComponent(rev.id)}`;
+  return `
+    <div class="ll-batch-header-actions">
+      ${diffs.length ? `<button class="ll-ann-action-btn" type="button" data-open-main-diff="${revisionId}" aria-label="查看批次 Diff" title="查看完整 Diff">${LUCIDE_ICONS.gitCompare}<span>Diff</span></button>` : ""}
+      ${canRollback ? `
+        <div class="ll-ann-more">
+          <button class="ll-ann-more-btn" type="button" data-batch-more aria-label="更多批次操作" aria-expanded="false" aria-controls="${menuId}">${LUCIDE_ICONS.ellipsis}</button>
+          <div class="ll-ann-more-menu" id="${menuId}" hidden>
+            <button class="ll-ann-menu-item" type="button" data-rollback-id="${revisionId}" title="恢复到本次修改前的源码并重新编译">${LUCIDE_ICONS.rotateCcw}<span>回滚至此版本</span></button>
+          </div>
+        </div>` : ""}
+    </div>`;
+}
+
+function renderAppliedBatchHtml(batch, defaultOpen, currentRevisionId) {
   const rev = batch.revision;
   const annotationCount = `${batch.items.length} 条批注`;
   if (batch.isLegacy) {
@@ -1733,12 +1793,6 @@ function renderAppliedBatchHtml(batch, defaultOpen) {
   const log = timeline
     ? renderBatchLogHtml(timeline, counters)
     : `<p class="ll-send-batch-log-empty">未记录执行日志</p>`;
-  const revisionId = escapeHtml(rev.id);
-  const actions = diffs.length || !rev.rolledBack ? `
-    <div class="ll-batch-revision-actions">
-      ${diffs.length ? `<button class="ll-ann-action-btn" type="button" data-open-main-diff="${revisionId}">${LUCIDE_ICONS.maximize}<span>查看完整 Diff</span></button>` : ""}
-      ${!rev.rolledBack ? `<button class="ll-ann-action-btn" type="button" data-rollback-id="${revisionId}" title="恢复到本次修改前的源码并重新编译">${LUCIDE_ICONS.rotateCcw}<span>回滚至此版本</span></button>` : ""}
-    </div>` : "";
   return renderBatchGroupHtml({
     batchId: batch.batchId,
     title: batch.isCompileFix ? "编译修复" : `第 ${batch.sendNumber} 次修改`,
@@ -1746,7 +1800,8 @@ function renderAppliedBatchHtml(batch, defaultOpen) {
     status: executionStatuses[rev.rolledBack ? "rolledBack" : "done"],
     metadata: `${annotationCount} · ${fileCount}`,
     preview: String(rev.summary || steps.findLast((step) => step.kind === "report")?.summary || "").trim(),
-    body: `${actions}${summary}${globalReq ? `<p class="ll-send-batch-global">全局要求：${escapeHtml(globalReq)}</p>` : ""}${log}`,
+    actions: renderBatchHeaderActionsHtml(rev, diffs, !rev.rolledBack && rev.id !== currentRevisionId),
+    body: `${summary}${globalReq ? `<p class="ll-send-batch-global">全局要求：${escapeHtml(globalReq)}</p>` : ""}${log}`,
     defaultOpen,
   });
 }
@@ -1763,6 +1818,11 @@ function renderBatchLogHtml(timeline, counters, open = false) {
 }
 
 annotationsList.addEventListener("click", (event) => {
+  const moreButton = event.target.closest("button[data-batch-more]");
+  if (moreButton) {
+    toggleAnnotationMenu(moreButton);
+    return;
+  }
   const button = event.target.closest("button[data-open-main-diff], button[data-rollback-id]");
   if (!button) return;
   const revisionId = button.dataset.openMainDiff || button.dataset.rollbackId;
@@ -1770,7 +1830,10 @@ annotationsList.addEventListener("click", (event) => {
   if (!rev) return;
 
   if (button.dataset.rollbackId) {
-    if (!rev.rolledBack) executeRollback(rev.id, button);
+    const menuButton = button.closest(".ll-ann-more")?.querySelector("[data-batch-more]");
+    closeAllAnnotationMenus();
+    menuButton?.focus({ preventScroll: true });
+    executeRollback(rev.id, menuButton);
     return;
   }
 
@@ -1782,7 +1845,6 @@ annotationsList.addEventListener("click", (event) => {
     summary: rev.summary,
     diffs,
     revisionId: rev.id,
-    canRollback: !rev.rolledBack,
   });
 });
 
@@ -1827,8 +1889,10 @@ function renderAnnotationsPanel() {
       return;
     }
 
+    const currentRevisionId = resolveCurrentRevisionId(project?.revisions || []);
+    const hasLiveBatch = ["running", "error"].includes(aiThinkingState?.status);
     annotationsList.innerHTML = appliedBatches
-      .map((batch, index) => renderAppliedBatchHtml(batch, index === 0 && !["running", "error"].includes(aiThinkingState?.status)))
+      .map((batch, index) => renderAppliedBatchHtml(batch, index === 0 && !hasLiveBatch, currentRevisionId))
       .join("");
     restoreBatchDetails(annotationsList);
 
@@ -1923,20 +1987,9 @@ function renderAnnotationsPanel() {
     });
 
     const moreBtn = card.querySelector('[data-act="toggle-menu"]');
-    const moreMenu = card.querySelector(".ll-ann-more-menu");
     moreBtn?.addEventListener("click", (e) => {
       e.stopPropagation();
-      const willOpen = moreMenu.hidden;
-      closeAllAnnotationMenus();
-      if (willOpen) {
-        moreMenu.hidden = false;
-        moreBtn.setAttribute("aria-expanded", "true");
-        const scrollRect = annotationsScroll?.getBoundingClientRect();
-        const menuRect = moreMenu.getBoundingClientRect();
-        if (scrollRect && menuRect.bottom > scrollRect.bottom - 4) {
-          moreMenu.classList.add("open-up");
-        }
-      }
+      toggleAnnotationMenu(moreBtn);
     });
 
     card.querySelector('[data-act="delete"]')?.addEventListener("click", async (e) => {
@@ -2415,7 +2468,7 @@ function closeMainDiffViewer() {
 
 function renderMainDiffViewer() {
   if (!activeMainDiffState || !mainDiffViewer) return;
-  const { title, meta, summary, diffs, revisionId, canRollback, activeFileIndex } = activeMainDiffState;
+  const { title, meta, summary, diffs, activeFileIndex } = activeMainDiffState;
   const safeIdx = Math.max(0, Math.min(activeFileIndex || 0, Math.max(0, diffs.length - 1)));
   activeMainDiffState.activeFileIndex = safeIdx;
   const activeDiff = diffs[safeIdx] || null;
@@ -2428,13 +2481,6 @@ function renderMainDiffViewer() {
     mainDiffOpenSourceBtn.hidden = false;
   } else {
     mainDiffOpenSourceBtn.hidden = true;
-  }
-
-  if (revisionId && canRollback) {
-    mainDiffRollbackBtn.hidden = false;
-    mainDiffRollbackBtn.disabled = false;
-  } else {
-    mainDiffRollbackBtn.hidden = true;
   }
 
   if (diffs.length > 1) {
@@ -2481,14 +2527,13 @@ function renderMainDiffViewer() {
   mainDiffViewer.hidden = false;
 }
 
-function openMainDiffViewer({ title, meta = "", summary = "", diffs = [], revisionId = "", canRollback = false, activeFileIndex = 0 }) {
+function openMainDiffViewer({ title, meta = "", summary = "", diffs = [], revisionId = "", activeFileIndex = 0 }) {
   activeMainDiffState = {
     title,
     meta,
     summary,
     diffs: Array.isArray(diffs) ? diffs : [],
     revisionId,
-    canRollback,
     activeFileIndex,
   };
   renderMainDiffViewer();
@@ -2503,14 +2548,12 @@ mainDiffOpenSourceBtn?.addEventListener("click", () => {
   openSourceFile(activeDiff.file, { switchTab: true, lineStart });
 });
 
-mainDiffRollbackBtn?.addEventListener("click", async () => {
-  if (!activeMainDiffState?.revisionId || !activeMainDiffState.canRollback) return;
-  await executeRollback(activeMainDiffState.revisionId, mainDiffRollbackBtn);
-});
-
 // === Revision Rollback ===
 async function executeRollback(revisionId, triggerBtn = null) {
-  if (isRollingBack || !window.confirm("确定恢复到此次修改之前的源码状态并重新编译吗？")) return;
+  const revisions = project?.revisions || [];
+  const target = revisions.find((rev) => rev.id === revisionId);
+  if (isRollingBack || !target || target.rolledBack || revisionId === resolveCurrentRevisionId(revisions)) return;
+  if (!window.confirm("确定恢复到此次修改之前的源码状态并重新编译吗？")) return;
   isRollingBack = true;
   if (triggerBtn) triggerBtn.disabled = true;
   try {
